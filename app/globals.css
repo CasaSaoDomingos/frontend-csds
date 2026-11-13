@@ -83,6 +83,22 @@
   --text-corpo--line-height: 1.5;
   --text-corpo-sm: 0.875rem; /* 14px: tabelas e menus */
   --text-corpo-sm--line-height: 1.45;
+
+  /* -------------------------------------------------------------------------
+   * Formas e elevação
+   * ---------------------------------------------------------------------- */
+  --radius-cartao: 16px; /* cartões brancos sobre o fundo */
+  --radius-botao: 10px; /* botão principal */
+  --radius-botao-sm: 8px; /* ações secundárias em tabelas e listas */
+  --radius-input: 10px;
+
+  /* Elevação discreta, sem bordas pesadas */
+  --shadow-suave: 0 1px 2px rgb(15 50 86 / 0.04), 0 4px 16px rgb(15 50 86 / 0.06);
+}
+
+/* Valores que não geram utilitário do Tailwind */
+:root {
+  --borda-input: 1.5px;
 }
 
 body {
