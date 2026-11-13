@@ -7,8 +7,11 @@
  * Tudo aqui vira variável CSS em :root e também utilitário do Tailwind:
  * --color-azul-institucional → bg-azul-institucional, text-azul-institucional...
  * Use sempre os tokens: nada de cor fixa nos componentes.
+ *
+ * "static" faz o Tailwind emitir todas as variáveis, mesmo as que nenhuma classe usa
+ * ainda, para que var(--color-...) funcione também em CSS comum.
  */
-@theme {
+@theme static {
   /* -------------------------------------------------------------------------
    * Cores primárias da marca
    * ---------------------------------------------------------------------- */
