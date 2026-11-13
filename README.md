@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frontend - Casa São Domingos Sávio
 
-## Getting Started
+Frontend do sistema de gestão da Casa São Domingos Sávio (Next.js + React).
 
-First, run the development server:
+Para rodar:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Depois é só abrir http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Branches
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Cada um trabalha na **sua própria branch**, com o seu nome. Não precisa criar uma branch por funcionalidade: faça tudo na sua.
 
-## Learn More
+- `main`: versão estável. **Ninguém mexe direto aqui.**
+- `dev`: onde o trabalho de todo mundo se junta. **Também não commita direto aqui.**
+- `lucas`, `rodolfo`, `pedro`: a branch de cada um. **É aqui que vocês commitam.**
 
-To learn more about Next.js, take a look at the following resources:
+### Criando a sua branch (só na primeira vez)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+git checkout dev
+git pull
+git checkout -b seu-nome
+git push -u origin seu-nome
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### No dia a dia
 
-## Deploy on Vercel
+Antes de começar, traga o que os outros já subiram para o `dev`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+git checkout seu-nome
+git pull origin dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Depois de trabalhar:
+
+```bash
+git add .
+git commit -m "feat: cria a tela de login"
+git push
+```
+
+### Mandando para o dev
+
+Quando terminar uma parte, abra um **Pull Request** no GitHub da sua branch para o `dev` e me avise para revisar. Depois do merge, continue trabalhando na mesma branch.
+
+## Commits
+
+Use o formato `tipo: o que foi feito`, em português e com o verbo no presente:
+
+| Tipo       | Quando usar                               | Exemplo                                      |
+| ---------- | ----------------------------------------- | -------------------------------------------- |
+| `feat`     | Algo novo (tela, componente)              | `feat: cria o card de métrica`               |
+| `fix`      | Correção de erro                          | `fix: corrige o menu no celular`             |
+| `style`    | Só visual (cor, espaçamento, alinhamento) | `style: ajusta o espaçamento do formulário`  |
+| `refactor` | Melhora o código sem mudar o que faz      | `refactor: separa o menu em componentes`     |
+| `docs`     | Documentação                              | `docs: explica como rodar o projeto`         |
+| `chore`    | Configuração, dependências                | `chore: instala a biblioteca de gráficos`    |
+
+Algumas dicas:
+
+- Faça commits pequenos, um para cada coisa que terminar. É melhor `feat: cria o botão principal` e depois `feat: cria o input` do que um commit gigante com tudo.
+- A mensagem tem que explicar o que mudou. Evite `ajustes`, `teste` ou `commit`.
+- Antes de commitar, confira se o projeto roda (`npm run dev`) e se não tem erro no `npm run lint`.
+
+## Cores e estilos
+
+Use sempre as variáveis do `app/globals.css`. Não coloque cor, fonte ou tamanho fixo no código. Tem um cartão no Trello (lista UTILS) explicando como usar.
