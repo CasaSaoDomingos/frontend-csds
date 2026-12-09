@@ -11,6 +11,29 @@ npm run dev
 
 Depois é só abrir http://localhost:3000.
 
+## Organização das pastas
+
+Cada pasta tem um `README.md` explicando o que vai nela. Resumo:
+
+| Pasta            | O que vai nela                                                         |
+| ---------------- | ---------------------------------------------------------------------- |
+| `app/`           | As telas (rotas) do sistema e o `globals.css` com a identidade visual  |
+| `components/ui/` | Peças básicas reutilizáveis: botão, input, cartão, tabela...           |
+| `components/layout/` | Moldura das telas: menu lateral, barra superior...                 |
+| `services/`      | Chamadas à API do backend                                              |
+| `hooks/`         | Hooks React personalizados (`useAlgumaCoisa`)                          |
+| `lib/`           | Funções utilitárias (formatar data, validar CPF...)                    |
+| `types/`         | Tipos do TypeScript dos dados do sistema                               |
+| `constants/`     | Valores fixos: rotas, itens do menu, opções de selects                 |
+| `public/`        | Imagens e arquivos estáticos (logo, ícones). Tudo aqui fica acessível pela URL: `public/logo.png` vira `/logo.png` |
+
+Para importar, use o atalho `@/` a partir da raiz do projeto:
+
+```ts
+import { Botao } from "@/components/ui/Botao";
+import { listarCriancas } from "@/services/criancas";
+```
+
 ## Branches
 
 Cada um trabalha na **sua própria branch**, com o seu nome. Não precisa criar uma branch por funcionalidade: faça tudo na sua.
