@@ -36,29 +36,43 @@ import { listarCriancas } from "@/services/criancas";
 
 ## Branches
 
-Cada um trabalha na **sua própria branch**, com o seu nome. Não precisa criar uma branch por funcionalidade: faça tudo na sua.
+Cada parte do trabalho tem **a sua própria branch**, criada a partir da `dev`, no mesmo padrão do backend. **Não use mais a branch com o seu nome.**
 
-- `main`: versão estável. **Ninguém mexe direto aqui.**
-- `dev`: onde o trabalho de todo mundo se junta. **Também não commita direto aqui.**
-- `lucas`, `rodolfo`, `pedro`: a branch de cada um. **É aqui que vocês commitam.**
+| Branch     | Para que serve                                                       |
+| ---------- | -------------------------------------------------------------------- |
+| `main`     | Versão estável. **Ninguém mexe direto aqui.**                        |
+| `dev`      | Onde o trabalho de todo mundo se junta. **Também não commita aqui.** |
+| `feat/...` | Algo novo. Ex.: `feat/tela-login`, `feat/lista-alunos`               |
+| `fix/...`  | Correção. Ex.: `fix/paginacao-alunos`                                |
 
-### Criando a sua branch (só na primeira vez)
+Use nomes curtos, em minúsculas e com hífen. Uma branch por parte: terminou, abriu o PR, a próxima parte vai numa branch nova.
+
+### Só na primeira vez
+
+Configure o Git para o `pull` juntar as mudanças com merge:
 
 ```bash
-git checkout dev
-git pull
-git checkout -b seu-nome
-git push -u origin seu-nome
+git config --global pull.rebase false
+```
+
+### Começando uma parte nova
+
+Confira se não há nada pendente (tem que aparecer `nothing to commit, working tree clean`):
+
+```bash
+git status
+```
+
+Atualize a `dev` e crie a sua branch a partir dela:
+
+```bash
+git switch dev
+git pull origin dev
+npm install
+git switch -c feat/nome-da-parte
 ```
 
 ### No dia a dia
-
-Antes de começar, traga o que os outros já subiram para o `dev`:
-
-```bash
-git checkout seu-nome
-git pull origin dev
-```
 
 Depois de trabalhar:
 
@@ -68,9 +82,25 @@ git commit -m "feat: cria a tela de login"
 git push
 ```
 
-### Mandando para o dev
+No primeiro push da branch, use `git push -u origin feat/nome-da-parte`.
 
-Quando terminar uma parte, abra um **Pull Request** no GitHub da sua branch para o `dev` e me avise para revisar. Depois do merge, continue trabalhando na mesma branch.
+Se entrou coisa nova na `dev` enquanto você trabalhava, traga para a sua branch:
+
+```bash
+git pull origin dev
+```
+
+Se aparecer **`CONFLICT`**, não apague o código dos outros para "resolver": pare e me chame.
+
+### Mandando para a dev
+
+Quando terminar a parte:
+
+1. Rode `npm run lint` e `npm run build`. Os dois têm que passar sem erro.
+2. Faça `git pull origin dev` e depois `git push`.
+3. No GitHub, abra um **Pull Request** da sua branch para a `dev`. **Confira se a base é `dev`, nunca `main`.**
+4. Me avise para revisar. **Não clique em Merge**: a revisão e o merge são com a gente.
+5. Depois do merge, volte para a `dev`, atualize e crie a branch da próxima parte. A antiga pode ser apagada com `git branch -d feat/nome-da-parte`.
 
 ## Commits
 
