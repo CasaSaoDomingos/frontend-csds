@@ -6,10 +6,13 @@ Para rodar:
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
 Depois é só abrir http://localhost:3000.
+
+O `.env.local` guarda as configurações da sua máquina, como o endereço da API, e não vai para o Git. O `.env.example` mostra o que precisa ter nele. Para as telas funcionarem, o [backend](https://github.com/CasaSaoDomingos/backend-csds) precisa estar rodando na porta 3333.
 
 ## Organização das pastas
 
