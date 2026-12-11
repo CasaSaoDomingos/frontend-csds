@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 
 type ModalProps = {
   aberto: boolean;
@@ -10,6 +10,8 @@ type ModalProps = {
 };
 
 export function Modal({ aberto, aoFechar, titulo, children }: ModalProps) {
+  const idTitulo = useId();
+
   useEffect(() => {
     if (!aberto) return;
     const aoPressionarEsc = (e: KeyboardEvent) => {
@@ -27,13 +29,19 @@ export function Modal({ aberto, aoFechar, titulo, children }: ModalProps) {
       onClick={aoFechar}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={idTitulo}
         className="w-full max-w-lg rounded-cartao bg-superficie p-6 shadow-suave"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between border-b border-divisor pb-3">
-          <h2 className="text-titulo-cartao text-texto">{titulo}</h2>
+          <h2 id={idTitulo} className="text-titulo-cartao text-texto">
+            {titulo}
+          </h2>
           <button
             type="button"
+            aria-label="Fechar"
             onClick={aoFechar}
             className="text-texto-secundario hover:text-texto"
           >
