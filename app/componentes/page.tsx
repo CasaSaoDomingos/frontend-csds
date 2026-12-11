@@ -43,6 +43,15 @@ export default function ComponentesPage() {
         </Badge>
       ),
     },
+    {
+      chave: "acoes",
+      cabecalho: "",
+      renderizar: () => (
+        <Botao variante="contorno" tamanho="pequeno">
+          Ver ficha
+        </Botao>
+      ),
+    },
   ];
 
   return (
@@ -50,20 +59,41 @@ export default function ComponentesPage() {
       <h1 className="text-titulo-pagina text-texto">Componentes Base</h1>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <CartaoMetrica titulo="Alunos Ativos" valor={128} cor="verde" />
-        <CartaoMetrica titulo="Oficinas" valor={9} cor="azul" />
-        <CartaoMetrica titulo="Pendências" valor={3} cor="coral" />
+        <CartaoMetrica
+          titulo="Alunos Ativos"
+          valor={128}
+          cor="verde"
+          variacao={{ texto: "+6 novos este mês", tendencia: "alta" }}
+        />
+        <CartaoMetrica
+          titulo="Oficinas"
+          valor={9}
+          cor="azul"
+          variacao={{ texto: "Sem alteração", tendencia: "neutra" }}
+        />
+        <CartaoMetrica
+          titulo="Pendências"
+          valor={3}
+          cor="coral"
+          variacao={{ texto: "-2 esta semana", tendencia: "queda" }}
+        />
       </div>
 
-      <Cartao titulo="Botões, Badges e Modal">
-        <div className="flex flex-wrap gap-3">
-          <Botao variante="primaria">Primária</Botao>
-          <Botao variante="secundaria">Secundária</Botao>
-          <Botao variante="perigo">Perigo</Botao>
-          <Botao disabled>Desabilitado</Botao>
-          <Botao variante="secundaria" onClick={() => setModalAberto(true)}>
+      <Cartao
+        titulo="Botões, Badges e Modal"
+        acao={
+          <Botao variante="fantasma" tamanho="pequeno" onClick={() => setModalAberto(true)}>
             Abrir Modal
           </Botao>
+        }
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <Botao variante="primario">Primário</Botao>
+          <Botao variante="contorno">Contorno</Botao>
+          <Botao variante="fantasma">Fantasma</Botao>
+          <Botao variante="perigo">Perigo</Botao>
+          <Botao tamanho="pequeno">Pequeno</Botao>
+          <Botao disabled>Desabilitado</Botao>
         </div>
         <div className="mt-4 flex gap-2">
           <Badge variante="sucesso">Ativa</Badge>
@@ -78,17 +108,34 @@ export default function ComponentesPage() {
           <Input label="Com erro" erro="Campo obrigatório" />
           <Select
             label="Oficina"
+            placeholder="Selecione..."
             opcoes={[
               { valor: "1", rotulo: "Judô" },
               { valor: "2", rotulo: "Informática" },
             ]}
           />
-          <Select label="Com erro" erro="Selecione uma opção" opcoes={[]} />
+          <Select label="Com erro" placeholder="Selecione..." erro="Selecione uma opção" opcoes={[]} />
         </div>
       </Cartao>
 
-      <Tabela colunas={colunas} dados={dadosExemplo} extrairChave={(item) => item.id} />
-      <Paginacao paginaAtual={pagina} totalPaginas={3} aoMudarPagina={setPagina} />
+      <Cartao
+        titulo="Alunos"
+        acao={
+          <Botao variante="fantasma" tamanho="pequeno">
+            Ver todos
+          </Botao>
+        }
+      >
+        <Tabela colunas={colunas} dados={dadosExemplo} extrairChave={(item) => item.id} />
+        <Paginacao
+          paginaAtual={pagina}
+          totalPaginas={16}
+          totalItens={128}
+          itensPorPagina={8}
+          nomeItens="alunos"
+          aoMudarPagina={setPagina}
+        />
+      </Cartao>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Carregando />
