@@ -1,4 +1,6 @@
-import type { ComponentProps } from "react";
+"use client";
+
+import { useId, type ComponentProps } from "react";
 
 export type OpcaoSelect = {
   valor: string;
@@ -9,37 +11,50 @@ type SelectProps = ComponentProps<"select"> & {
   label?: string;
   opcoes: OpcaoSelect[];
   erro?: string;
+  placeholder?: string;
 };
 
 export function Select({
   label,
   opcoes,
   erro,
+  placeholder,
   id,
   className = "",
   ...props
 }: SelectProps) {
+  const idGerado = useId();
+  const idCampo = id ?? idGerado;
+  const idErro = `${idCampo}-erro`;
+
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label htmlFor={id} className="text-corpo-sm font-medium text-texto">
+        <label htmlFor={idCampo} className="text-corpo-sm font-medium text-texto">
           {label}
         </label>
       )}
       <select
-        id={id}
-        className={`rounded-input border bg-superficie px-3 py-2 text-corpo text-texto outline-none focus:border-secundaria ${
+        id={idCampo}
+        aria-invalid={erro ? true : undefined}
+        aria-describedby={erro ? idErro : undefined}
+        className={`rounded-input border-(length:--borda-input) bg-superficie px-3 py-2.5 text-corpo text-texto outline-none focus:border-secundaria focus:ring-4 focus:ring-azul-suave ${
           erro ? "border-perigo" : "border-divisor"
         } ${className}`}
         {...props}
       >
+        {placeholder && <option value="">{placeholder}</option>}
         {opcoes.map((opcao) => (
           <option key={opcao.valor} value={opcao.valor}>
             {opcao.rotulo}
           </option>
         ))}
       </select>
-      {erro && <span className="text-corpo-sm text-perigo">{erro}</span>}
+      {erro && (
+        <span id={idErro} className="text-corpo-sm text-perigo">
+          {erro}
+        </span>
+      )}
     </div>
   );
 }
