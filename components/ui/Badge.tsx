@@ -15,7 +15,10 @@ const estilos = {
 
 export function Badge({ variante = "neutro", children }: BadgeProps) {
   return (
-    <span className={`inline-block rounded-full px-3 py-0.5 text-corpo-sm font-bold ${estilos[variante]}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-corpo-sm font-bold ${estilos[variante]}`}
+    >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {children}
     </span>
   );
