@@ -1,0 +1,60 @@
+
+/** Relaciona cada item de navegação aos perfis autorizados. */
+import { ROTAS } from "@/constants/rotas";
+import type { Perfil } from "@/types/usuario";
+const todos: Perfil[] = [
+    "ADMIN",
+    "COORDENADOR",
+    "PROFESSOR"
+];
+const gestao: Perfil[] = [
+    "ADMIN",
+    "COORDENADOR"
+];
+export const ITENS_MENU = [
+    {
+        titulo: "Painel",
+        rota: ROTAS.painel,
+        perfis: todos
+    },
+    {
+        titulo: "Alunos",
+        rota: ROTAS.alunos,
+        perfis: todos
+    },
+    {
+        titulo: "Oficinas",
+        rota: ROTAS.oficinas,
+        perfis: todos
+    },
+    {
+        titulo: "Turmas",
+        rota: ROTAS.turmas,
+        perfis: gestao
+    },
+    {
+        titulo: "Matrículas",
+        rota: ROTAS.matriculas,
+        perfis: gestao
+    },
+    {
+        titulo: "Calendário",
+        rota: ROTAS.calendario,
+        perfis: todos
+    },
+    {
+        titulo: "Usuários",
+        rota: ROTAS.usuarios,
+        perfis: ["ADMIN"] as Perfil[]
+    },
+    {
+        titulo: "Parametrizações",
+        rota: ROTAS.parametrizacoes,
+        perfis: gestao
+    },
+    {
+        titulo: "Auditoria",
+        rota: ROTAS.auditoria,
+        perfis: ["ADMIN"] as Perfil[]
+    }
+];
