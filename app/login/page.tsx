@@ -1,59 +1,45 @@
 "use client";
 
-/** Exibe o formulário de autenticação e trata o retorno da API. */
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { entrar } from "@/services/auth";
 import { useSessao } from "@/contexts/SessaoContext";
+import { Input } from "@/components/ui/Input";
+import { Botao } from "@/components/ui/Botao";
+import { MensagemErro } from "@/components/ui/MensagemErro";
+
+/** Autentica o usuário e comunica os erros retornados pela API. */
 export default function Login() {
-    const [erro, setErro] = useState("");
-    const [enviando, setEnviando] = useState(false);
-    const { setUsuario } = useSessao();
-    const router = useRouter();
-    // Prepara e envia os dados; trata o resultado e os erros da operação.
-    async function enviar(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        const f = new FormData(e.currentTarget);
-        setEnviando(true);
-        setErro("");
-        try {
-            setUsuario(await entrar(String(f.get("email")), String(f.get("senha"))));
-            router.replace("/painel");
-        }
-        catch (e) {
-            setErro((e as Error).message);
-        }
-        finally {
-            setEnviando(false);
-        }
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const { setUsuario } = useSessao();
+  const router = useRouter();
+
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const formulario = new FormData(evento.currentTarget);
+    setEnviando(true);
+    setErro("");
+    try {
+      const usuario = await entrar(String(formulario.get("email")), String(formulario.get("senha")));
+      setUsuario(usuario);
+      router.replace("/painel");
+    } catch (erroRecebido) {
+      setErro(erroRecebido instanceof Error ? erroRecebido.message : "Não foi possível entrar.");
+    } finally {
+      setEnviando(false);
     }
-    return <main className="min-h-screen grid place-items-center p-4">
-      <form
-          onSubmit={enviar}
-          className="bg-superficie rounded-cartao shadow-suave p-8 grid gap-4"
-        >
-        <h1 className="text-titulo-pagina">Casa São Domingos Sávio</h1>
-        <label>E-mail<input
-            className="block border border-divisor p-2 w-full"
-            name="email"
-            type="email"
-            required
-          /></label>
-        <label>Senha<input
-            className="block border border-divisor p-2 w-full"
-            name="senha"
-            type="password"
-            required
-          /></label>
-        {erro && <p role="alert">
-          {erro}
-        </p>}
-        <button
-            className="bg-primaria rounded-botao p-3"
-            disabled={enviando}
-          >
-          {enviando ? "Entrando..." : "Entrar"}
-        </button>
+  }
+
+  return (
+    <main className="grid min-h-screen place-items-center p-4">
+      <form onSubmit={enviar} className="grid w-full max-w-sm gap-4 rounded-cartao bg-superficie p-8 shadow-suave">
+        <h1 className="text-titulo-pagina text-texto">Casa São Domingos Sávio</h1>
+        <Input label="E-mail" name="email" type="email" autoComplete="username" required />
+        <Input label="Senha" name="senha" type="password" autoComplete="current-password" required />
+        {erro && <MensagemErro mensagem={erro} />}
+        <Botao type="submit" disabled={enviando}>{enviando ? "Entrando..." : "Entrar"}</Botao>
       </form>
-    </main>;
+    </main>
+  );
 }
