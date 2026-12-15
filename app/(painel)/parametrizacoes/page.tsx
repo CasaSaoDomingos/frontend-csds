@@ -1,94 +1,90 @@
 "use client";
 
-/** Gerencia escolaridades e tipos de moradia usados no índice de vulnerabilidade. */
 import { useState, type FormEvent } from "react";
-import { useConsulta24 } from "@/hooks/useConsulta24";
+import { useConsulta } from "@/hooks/useConsulta";
 import { listarDominios, salvarDominio } from "@/services/dominios";
+import { Badge } from "@/components/ui/Badge";
+import { Botao } from "@/components/ui/Botao";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Tabela, type ColunaTabela } from "@/components/ui/Tabela";
+import { MensagemErro } from "@/components/ui/MensagemErro";
+import { Carregando } from "@/components/ui/Carregando";
 import type { Dominio } from "@/types/dominio";
+
 export default function Parametrizacoes() {
-    // Consulta os dados e acompanha os estados de carregamento e erro.
-    const { dados, erro, carregando, recarregar } = useConsulta24(listarDominios);
-    const [tipo, setTipo] = useState("escolaridades");
-    const [item, setItem] = useState<Dominio | null>(null);
-    const [falha, setFalha] = useState("");
-    const [ocupado, setOcupado] = useState(false);
-    // Prepara e envia os dados; trata o resultado e os erros da operação.
-    async function enviar(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        const f = new FormData(e.currentTarget);
-        setOcupado(true);
-        setFalha("");
-        try {
-            await salvarDominio(tipo, item?.id, {
-                nome: f.get("nome"),
-                ...(tipo === "escolaridades" ? {
-                    ordem: Number(f.get("ordem")),
-                    baixa: f.has("marca")
-                } : { precaria: f.has("marca") })
-            });
-            setItem(null);
-            recarregar();
-        }
-        catch (e) {
-            setFalha((e as Error).message);
-        }
-        finally {
-            setOcupado(false);
-        }
+  const { dados, erro, carregando, recarregar } = useConsulta(listarDominios);
+  const [tipo, setTipo] = useState("escolaridades");
+  const [item, setItem] = useState<Dominio | null>(null);
+  const [falha, setFalha] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const escolaridade = tipo === "escolaridades";
+  const lista = escolaridade ? dados?.escolaridades : dados?.tiposMoradia;
+
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const form = new FormData(evento.currentTarget);
+    const dadosFormulario = escolaridade ? {
+      nome: String(form.get("nome") ?? ""),
+      ordem: Number(form.get("ordem")),
+      baixa: form.has("marca"),
+    } : {
+      nome: String(form.get("nome") ?? ""),
+      precaria: form.has("marca"),
+    };
+    setOcupado(true);
+    setFalha("");
+    try {
+      await salvarDominio(tipo, item?.id, dadosFormulario);
+      setItem(null);
+      recarregar();
+    } catch (falhaRecebida) {
+      setFalha(falhaRecebida instanceof Error ? falhaRecebida.message : "Erro ao salvar parametrização.");
+    } finally {
+      setOcupado(false);
     }
-    const lista = tipo === "escolaridades" ? dados?.escolaridades : dados?.tiposMoradia;
-    return <section className="grid gap-4">
+  }
+
+  const colunas: ColunaTabela<Dominio>[] = [
+    { chave: "nome", cabecalho: "Nome", renderizar: (dominio) => dominio.nome },
+    ...(escolaridade ? [{ chave: "ordem", cabecalho: "Ordem", renderizar: (dominio: Dominio) => dominio.ordem ?? "—" }] : []),
+    {
+      chave: "marcacao", cabecalho: "Classificação",
+      renderizar: (dominio) => {
+        const marcado = escolaridade ? dominio.baixa : dominio.precaria;
+        return <Badge variante={marcado ? "aviso" : "neutro"}>{marcado ? (escolaridade ? "Baixa escolaridade" : "Moradia precária") : "Não marcado"}</Badge>;
+      },
+    },
+    { chave: "acoes", cabecalho: "Ações", renderizar: (dominio) => <Botao variante="contorno" tamanho="pequeno" onClick={() => { setFalha(""); setItem(dominio); }}>Editar</Botao> },
+  ];
+
+  return (
+    <section className="grid gap-4">
       <h1 className="text-titulo-pagina">Parametrizações</h1>
       <p>As marcações entram no cálculo do índice de vulnerabilidade social.</p>
-      <select
-          value={tipo}
-          onChange={e => {
-        setTipo(e.target.value);
-        setItem(null);
-    }}
-        >
-        <option value="escolaridades">Escolaridades</option>
-        <option value="tipos-moradia">Tipos de moradia</option>
-      </select>
-      <form
-          key={tipo + (item?.id ?? "novo")}
-          onSubmit={enviar}
-          className="grid gap-2 bg-superficie p-4"
-        >
-        <label>Nome<input
-            name="nome"
-            defaultValue={item?.nome}
-            required
-          /></label>
-        {tipo === "escolaridades" && <label>Ordem<input
-            name="ordem"
-            type="number"
-            min="0"
-            max="1000"
-            defaultValue={item?.ordem ?? 0}
-          /></label>}
-        <label>
-          <input
-            type="checkbox"
-            name="marca"
-            defaultChecked={tipo === "escolaridades" ? item?.baixa : item?.precaria}
-          />
-          {tipo === "escolaridades" ? "Conta como baixa escolaridade" : "Moradia precária"}
+      <div className="max-w-sm">
+        <Select label="Categoria" value={tipo} onChange={(evento) => { setTipo(evento.target.value); setItem(null); setFalha(""); }} opcoes={[
+          { valor: "escolaridades", rotulo: "Escolaridades" },
+          { valor: "tipos-moradia", rotulo: "Tipos de moradia" },
+        ]} />
+      </div>
+      <form key={tipo + (item?.id ?? "novo")} onSubmit={enviar} className="grid gap-3 rounded-cartao bg-superficie p-4 shadow-suave">
+        <h2 className="text-titulo-cartao">{item ? "Editar registro" : "Novo registro"}</h2>
+        <Input label="Nome" name="nome" defaultValue={item?.nome ?? ""} required />
+        {escolaridade && <Input label="Ordem" name="ordem" type="number" min={0} max={1000} defaultValue={item?.ordem ?? 0} required />}
+        <label className="flex items-center gap-2 text-corpo">
+          <input type="checkbox" name="marca" defaultChecked={escolaridade ? item?.baixa : item?.precaria} />
+          {escolaridade ? "Baixa escolaridade" : "Moradia precária"}
         </label>
-        <button disabled={ocupado}>Salvar</button>
-        <button
-            type="button"
-            onClick={() => setItem(null)}
-          >Novo</button>
+        {falha && <MensagemErro mensagem={falha} />}
+        <div className="flex gap-2">
+          <Botao type="submit" disabled={ocupado}>{ocupado ? "Salvando..." : "Salvar"}</Botao>
+          <Botao variante="contorno" onClick={() => { setItem(null); setFalha(""); }}>Novo</Botao>
+        </div>
       </form>
-      {falha && <p role="alert">
-        {falha}
-      </p>}
-      {carregando ? <p>Carregando...</p> : erro ? <p>
-        {erro}
-      </p> : !lista?.length ? <p>Nenhum registro.</p> : lista.map(i => <div
-          key={i.id}
-          className="bg-superficie p-3"
-        >{i.nome} — {i.ordem} — {i.baixa || i.precaria ? "Marcado" : "Não marcado"} <button onClick={() => setItem(i)}>Editar</button></div>)}
-    </section>;
+      {carregando ? <Carregando /> : erro ? <MensagemErro mensagem={erro} /> : !lista?.length ? <p>Nenhum registro.</p> : (
+        <Tabela colunas={colunas} dados={lista} extrairChave={(dominio) => dominio.id} />
+      )}
+    </section>
+  );
 }
