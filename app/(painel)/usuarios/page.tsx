@@ -1,176 +1,131 @@
 "use client";
 
-/** Gerencia a listagem, cadastro, edição e desativação de usuários. */
 import { useState, type FormEvent } from "react";
-import { useConsulta24 } from "@/hooks/useConsulta24";
-import { listar, salvar, desativar } from "@/services/usuarios";
-import type { Usuario } from "@/types/usuario";
-export default function Pagina() {
-    // Consulta os dados e acompanha os estados de carregamento e erro.
-    const { dados, erro, carregando, recarregar } = useConsulta24(listar);
-    // Controla o registro selecionado e a abertura do formulário.
-    const [editando, setEditando] = useState<Usuario | null>(null);
-    const [aberto, setAberto] = useState(false);
-    const [falha, setFalha] = useState("");
-    const [ocupado, setOcupado] = useState(false);
-    // Prepara e envia os dados; trata o resultado e os erros da operação.
-    async function enviar(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        const form = new FormData(e.currentTarget);
-        const body: Record<string, unknown> = {};
-        body.nome = String(form.get("nome") ?? "");
-        body.email = String(form.get("email") ?? "");
-        body.telefone = String(form.get("telefone") ?? "");
-        body.role = form.get("role");
-        if (editando)
-            body.ativo = form.has("ativo");
-        if (!editando) {
-            body.senha = form.get("senha");
-            body.confirmarSenha = form.get("confirmarSenha");
-        }
-        setOcupado(true);
-        setFalha("");
-        try {
-            await salvar(editando?.id ?? null, body);
-            setAberto(false);
-            recarregar();
-        }
-        catch (e) {
-            setFalha((e as Error).message);
-        }
-        finally {
-            setOcupado(false);
-        }
+import { useConsulta } from "@/hooks/useConsulta";
+import { listarUsuarios, salvarUsuario, desativarUsuario } from "@/services/usuarios";
+import { formatarDataHora } from "@/lib/datas";
+import { Badge } from "@/components/ui/Badge";
+import { Botao } from "@/components/ui/Botao";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Modal } from "@/components/ui/Modal";
+import { Tabela, type ColunaTabela } from "@/components/ui/Tabela";
+import { MensagemErro } from "@/components/ui/MensagemErro";
+import { Carregando } from "@/components/ui/Carregando";
+import type { Usuario, Perfil } from "@/types/usuario";
+
+const NOMES_PERFIL: Record<Perfil, string> = {
+  ADMIN: "Administrador",
+  COORDENADOR: "Coordenação",
+  PROFESSOR: "Professor",
+};
+
+export default function Usuarios() {
+  const { dados, erro, carregando, recarregar } = useConsulta(listarUsuarios);
+  const [editando, setEditando] = useState<Usuario | null>(null);
+  const [aberto, setAberto] = useState(false);
+  const [falha, setFalha] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+
+  function abrir(usuario: Usuario | null) {
+    setEditando(usuario);
+    setFalha("");
+    setAberto(true);
+  }
+
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const form = new FormData(evento.currentTarget);
+    const body: Record<string, unknown> = {
+      nome: String(form.get("nome") ?? ""),
+      email: String(form.get("email") ?? ""),
+      telefone: String(form.get("telefone") ?? ""),
+      role: String(form.get("role") ?? "PROFESSOR"),
+    };
+    if (editando) body.ativo = form.has("ativo");
+    else {
+      body.senha = String(form.get("senha") ?? "");
+      body.confirmarSenha = String(form.get("confirmarSenha") ?? "");
     }
-    // Solicita confirmação antes de desativar o registro e atualiza a lista.
-    async function remover(id: string) {
-        if (!confirm("Tem certeza?"))
-            return;
-        setOcupado(true);
-        setFalha("");
-        try {
-            await desativar(id);
-            recarregar();
-        }
-        catch (e) {
-            setFalha((e as Error).message);
-        }
-        finally {
-            setOcupado(false);
-        }
+    setOcupado(true);
+    setFalha("");
+    try {
+      await salvarUsuario(editando?.id ?? null, body);
+      setAberto(false);
+      recarregar();
+    } catch (falhaRecebida) {
+      setFalha(falhaRecebida instanceof Error ? falhaRecebida.message : "Erro ao salvar usuário.");
+    } finally {
+      setOcupado(false);
     }
-    return <section className="grid gap-4">
-      <h1 className="text-titulo-pagina">Usuarios</h1>
-      <button onClick={() => {
-        setEditando(null);
-        setAberto(true);
-    }}>Cadastrar</button>
-      {falha && <p role="alert">
-        {falha}
-      </p>}
-      {aberto && <form
-          key={editando?.id ?? "novo"}
-          onSubmit={enviar}
-          className="bg-superficie p-4 grid gap-3 rounded-cartao"
-        >
-        <label>nome<input
-            className="border border-divisor p-2 block"
-            name="nome"
-            type="text"
-            defaultValue={editando?.nome ?? ""}
-            required
-          /></label>
-        <label>email<input
-            className="border border-divisor p-2 block"
-            name="email"
-            type="email"
-            defaultValue={editando?.email ?? ""}
-            required
-          /></label>
-        <label>telefone<input
-            className="border border-divisor p-2 block"
-            name="telefone"
-            type="tel"
-            defaultValue={editando?.telefone ?? ""}
-          /></label>
-        <label>Perfil<select
-              name="role"
-              defaultValue={editando?.role ?? "PROFESSOR"}
-            >
-            {[
-        "ADMIN",
-                "COORDENADOR",
-                "PROFESSOR"
-    ].map(p => <option key={p}>
-              {p}
-            </option>)}
-          </select></label>
-        {editando && <label>ativo<input
-            name="ativo"
-            type="checkbox"
-            defaultChecked={editando.ativo}
-          /></label>}
-        {!editando && <>
-          <label>Senha<input
-              name="senha"
-              type="password"
-              required
-              minLength={8}
-            /></label>
-          <label>Confirmar senha<input
-              name="confirmarSenha"
-              type="password"
-              required
-              minLength={8}
-            /></label>
-        </>}
-        <button disabled={ocupado}>Salvar</button>
-        <button
-            type="button"
-            onClick={() => setAberto(false)}
-          >Cancelar</button>
-      </form>}
-      {carregando ? <p>Carregando...</p> : erro ? <p role="alert">
-        {erro}
-      </p> : !dados?.length ? <p>Nenhum registro.</p> : <div className="overflow-x-auto">
-        <table className="w-full bg-superficie">
-          <thead>
-            <tr>
-              <th>nome</th>
-              <th>email</th>
-              <th>role</th>
-              <th>ativo</th>
-              <th>ultimoLoginEm</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {dados.map(item => <tr key={item.id}>
-              <td>
-                {item.nome}
-              </td>
-              <td>
-                {item.email}
-              </td>
-              <td>
-                {item.role}
-              </td>
-              <td>
-                {item.ativo ? "Ativo" : "Inativo"}
-              </td>
-              <td>
-                {item.ultimoLoginEm ? new Date(item.ultimoLoginEm).toLocaleString("pt-BR", { timeZone: "America/Fortaleza" }) : "—"}
-              </td>
-              <td><button onClick={() => {
-        setEditando(item);
-        setAberto(true);
-    }}>Editar</button> <button
-                    disabled={ocupado}
-                    onClick={() => void remover(item.id)}
-                  >Desativar</button></td>
-            </tr>)}
-          </tbody>
-        </table>
-      </div>}
-    </section>;
+  }
+
+  async function remover(usuario: Usuario) {
+    if (!window.confirm(`Desativar o usuário ${usuario.nome}?`)) return;
+    setOcupado(true);
+    setFalha("");
+    try {
+      await desativarUsuario(usuario.id);
+      recarregar();
+    } catch (falhaRecebida) {
+      setFalha(falhaRecebida instanceof Error ? falhaRecebida.message : "Erro ao desativar usuário.");
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  const colunas: ColunaTabela<Usuario>[] = [
+    { chave: "nome", cabecalho: "Nome", renderizar: (usuario) => usuario.nome },
+    { chave: "email", cabecalho: "E-mail", renderizar: (usuario) => usuario.email },
+    { chave: "perfil", cabecalho: "Perfil", renderizar: (usuario) => NOMES_PERFIL[usuario.role] },
+    {
+      chave: "situacao", cabecalho: "Situação",
+      renderizar: (usuario) => <Badge variante={usuario.ativo ? "sucesso" : "neutro"}>{usuario.ativo ? "Ativo" : "Inativo"}</Badge>,
+    },
+    { chave: "ultimoLogin", cabecalho: "Último login", renderizar: (usuario) => usuario.ultimoLoginEm ? formatarDataHora(usuario.ultimoLoginEm) : "Nunca entrou" },
+    {
+      chave: "acoes", cabecalho: "Ações", renderizar: (usuario) => (
+        <div className="flex flex-wrap gap-2">
+          <Botao variante="contorno" tamanho="pequeno" onClick={() => abrir(usuario)}>Editar</Botao>
+          {usuario.ativo && <Botao variante="perigo" tamanho="pequeno" disabled={ocupado} onClick={() => void remover(usuario)}>Desativar</Botao>}
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <section className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-titulo-pagina">Usuários</h1>
+        <Botao onClick={() => abrir(null)}>Cadastrar usuário</Botao>
+      </div>
+      {falha && !aberto && <MensagemErro mensagem={falha} />}
+      {carregando ? <Carregando /> : erro ? <MensagemErro mensagem={erro} /> : !dados?.length ? <p>Nenhum usuário cadastrado.</p> : (
+        <Tabela colunas={colunas} dados={dados} extrairChave={(usuario) => usuario.id} />
+      )}
+      <Modal aberto={aberto} aoFechar={() => setAberto(false)} titulo={editando ? "Editar usuário" : "Cadastrar usuário"}>
+        <form key={editando?.id ?? "novo"} onSubmit={enviar} className="grid max-h-[75vh] gap-3 overflow-y-auto">
+          <Input label="Nome" name="nome" type="text" defaultValue={editando?.nome ?? ""} required />
+          <Input label="E-mail" name="email" type="email" defaultValue={editando?.email ?? ""} required />
+          <Input label="Telefone" name="telefone" type="tel" defaultValue={editando?.telefone ?? ""} />
+          <Select label="Perfil" name="role" defaultValue={editando?.role ?? "PROFESSOR"} opcoes={Object.entries(NOMES_PERFIL).map(([valor, rotulo]) => ({ valor, rotulo }))} />
+          {editando ? (
+            <label className="flex items-center gap-2 text-corpo text-texto">
+              <input name="ativo" type="checkbox" defaultChecked={editando.ativo} /> Ativo
+            </label>
+          ) : (
+            <>
+              <Input label="Senha" name="senha" type="password" minLength={8} required />
+              <Input label="Confirmar senha" name="confirmarSenha" type="password" minLength={8} required />
+            </>
+          )}
+          {falha && <MensagemErro mensagem={falha} />}
+          <div className="flex justify-end gap-2">
+            <Botao variante="contorno" onClick={() => setAberto(false)}>Cancelar</Botao>
+            <Botao type="submit" disabled={ocupado}>{ocupado ? "Salvando..." : "Salvar"}</Botao>
+          </div>
+        </form>
+      </Modal>
+    </section>
+  );
 }
