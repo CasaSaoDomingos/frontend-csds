@@ -2,7 +2,7 @@
 import { Suspense } from "react";
 
 /** Protege as rotas internas e organiza o menu e a barra superior. */
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useSessao } from "@/contexts/SessaoContext";
 import { MenuLateral } from "@/components/layout/MenuLateral";
@@ -30,10 +30,23 @@ function ConteudoPainel({ children }: {
       <div className="flex-1 min-w-0">
         <BarraSuperior />
         <main className="p-4">
-          {item && !item.perfis.includes(usuario.role) ? <p>Você não tem permissão para ver esta página.</p> : children}
+          {item && !item.perfis.includes(usuario.role) ? (
+            <p>Você não tem permissão para ver esta página.</p>
+          ) : (
+            children
+          )}
         </main>
       </div>
-    </div>;
+    </div>
+  );
+}
+
+export default function PainelLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<p className="p-4">Carregando sessão...</p>}>
+      <ConteudoPainel>{children}</ConteudoPainel>
+    </Suspense>
+  );
 }
 
 export default function PainelLayout({ children }: { children: React.ReactNode }) {
