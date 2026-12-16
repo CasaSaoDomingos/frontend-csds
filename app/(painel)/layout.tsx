@@ -1,4 +1,5 @@
 "use client";
+import { Suspense } from "react";
 
 /** Protege as rotas internas e organiza o menu e a barra superior. */
 import { useEffect, type ReactNode } from "react";
@@ -7,7 +8,7 @@ import { useSessao } from "@/contexts/SessaoContext";
 import { MenuLateral } from "@/components/layout/MenuLateral";
 import { BarraSuperior } from "@/components/layout/BarraSuperior";
 import { ITENS_MENU } from "@/constants/menu";
-export default function PainelLayout({ children }: {
+function ConteudoPainel({ children }: {
     children: ReactNode;
 }) {
     const { usuario, carregando } = useSessao();
@@ -33,4 +34,12 @@ export default function PainelLayout({ children }: {
         </main>
       </div>
     </div>;
+}
+
+export default function PainelLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<p className="p-4">Carregando...</p>}>
+      <ConteudoPainel>{children}</ConteudoPainel>
+    </Suspense>
+  );
 }
