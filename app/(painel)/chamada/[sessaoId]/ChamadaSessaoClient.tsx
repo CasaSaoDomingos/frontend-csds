@@ -1,0 +1,329 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { formatarData } from "@/lib/datas";
+import {
+  abrirChamada,
+  buscarChamada,
+  salvarChamada,
+} from "@/services/chamada";
+import type { Chamada, Marcacao, StatusPresenca } from "@/types/chamada";
+import { Badge } from "@/components/ui/Badge";
+import { Botao } from "@/components/ui/Botao";
+import { Carregando } from "@/components/ui/Carregando";
+import { Cartao } from "@/components/ui/Cartao";
+import { EstadoVazio } from "@/components/ui/EstadoVazio";
+import { Estrelas } from "@/components/ui/Estrelas";
+import { MensagemErro } from "@/components/ui/MensagemErro";
+
+type ChamadaSessaoClientProps = {
+  sessaoId: string;
+};
+
+function mapearMarcacoes(dados: Chamada): Record<string, Marcacao> {
+  const mapa: Record<string, Marcacao> = {};
+  for (const item of dados.presencas) {
+    mapa[item.crianca.id] = {
+      criancaId: item.crianca.id,
+      status: item.status,
+      comportamento: item.status === "PRESENTE" ? item.comportamento : null,
+    };
+  }
+  return mapa;
+}
+
+export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
+  const [chamada, setChamada] = useState<Chamada | null>(null);
+  const [marcacoes, setMarcacoes] = useState<Record<string, Marcacao>>({});
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
+  const [salvando, setSalvando] = useState(false);
+  const [erroSalvar, setErroSalvar] = useState("");
+  const [avisoSucesso, setAvisoSucesso] = useState("");
+
+  useEffect(() => {
+    if (!sessaoId) return;
+    let ativo = true;
+
+    abrirChamada(sessaoId)
+      .then(() => buscarChamada(sessaoId))
+      .then((dados) => {
+        if (!ativo) return;
+        setChamada(dados);
+        setMarcacoes(mapearMarcacoes(dados));
+        setErro("");
+      })
+      .catch((err: unknown) => {
+        if (!ativo) return;
+        setErro(
+          err instanceof Error
+            ? err.message
+            : "Não foi possível carregar a chamada desta aula.",
+        );
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [sessaoId]);
+
+  function marcarStatus(criancaId: string, status: StatusPresenca) {
+    setAvisoSucesso("");
+    setErroSalvar("");
+    setMarcacoes((atual) => ({
+      ...atual,
+      [criancaId]: {
+        criancaId,
+        status,
+        comportamento:
+          status === "PRESENTE"
+            ? (atual[criancaId]?.comportamento ?? null)
+            : null,
+      },
+    }));
+  }
+
+  function marcarEstrelas(criancaId: string, comportamento: number) {
+    setAvisoSucesso("");
+    setErroSalvar("");
+    setMarcacoes((atual) => ({
+      ...atual,
+      [criancaId]: {
+        criancaId,
+        status: "PRESENTE",
+        comportamento,
+      },
+    }));
+  }
+
+  function marcarTodosPresentes() {
+    if (!chamada) return;
+    setAvisoSucesso("");
+    setErroSalvar("");
+    setMarcacoes((atual) => {
+      const proximo: Record<string, Marcacao> = { ...atual };
+      for (const item of chamada.presencas) {
+        const id = item.crianca.id;
+        proximo[id] = {
+          criancaId: id,
+          status: "PRESENTE",
+          comportamento: atual[id]?.comportamento ?? null,
+        };
+      }
+      return proximo;
+    });
+  }
+
+  async function handleSalvar() {
+    if (!sessaoId) return;
+    setSalvando(true);
+    setErroSalvar("");
+    setAvisoSucesso("");
+
+    try {
+      const listaParaEnviar: Marcacao[] = Object.values(marcacoes).map((m) =>
+        m.status === "PRESENTE"
+          ? {
+              criancaId: m.criancaId,
+              status: "PRESENTE",
+              comportamento: m.comportamento ?? null,
+            }
+          : {
+              criancaId: m.criancaId,
+              status: m.status,
+            },
+      );
+
+      const atualizada = await salvarChamada(sessaoId, listaParaEnviar);
+      setChamada(atualizada);
+      setMarcacoes(mapearMarcacoes(atualizada));
+
+      if (atualizada.sessao.status === "REALIZADA") {
+        setAvisoSucesso("Chamada concluída! Aula marcada como realizada.");
+      } else {
+        setAvisoSucesso("Chamada salva com sucesso.");
+      }
+    } catch (err: unknown) {
+      setErroSalvar(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível salvar a chamada.",
+      );
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  if (carregando) {
+    return <Carregando mensagem="Abrindo lista de chamada..." />;
+  }
+
+  if (erro || !chamada) {
+    return (
+      <div className="space-y-4">
+        <MensagemErro mensagem={erro || "Chamada não encontrada."} />
+        <Link href="/chamada">
+          <Botao variante="contorno">Voltar para aulas</Botao>
+        </Link>
+      </div>
+    );
+  }
+
+  const { sessao, resumo, presencas } = chamada;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1">
+          <Link
+            href="/chamada"
+            className="text-corpo-sm font-medium text-secundaria hover:underline"
+          >
+            ← Voltar para aulas
+          </Link>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <h1 className="text-titulo-pagina text-texto">
+              {sessao.oficina.nome}
+            </h1>
+            <Badge
+              variante={sessao.status === "REALIZADA" ? "sucesso" : "info"}
+            >
+              {sessao.status === "REALIZADA" ? "Realizada" : "Agendada"}
+            </Badge>
+          </div>
+          <p className="text-corpo-sm text-texto-secundario">
+            Turma <strong>{sessao.turma.nome}</strong> •{" "}
+            {formatarData(sessao.data)} ({sessao.horaInicio} – {sessao.horaFim})
+          </p>
+        </div>
+
+        <Botao
+          variante="contorno"
+          onClick={marcarTodosPresentes}
+          disabled={salvando || presencas.length === 0}
+        >
+          Marcar todos como presentes
+        </Botao>
+      </div>
+
+      <Cartao>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="rounded-input bg-fundo p-3">
+            <p className="text-corpo-sm text-texto-secundario">Total</p>
+            <p className="text-titulo-cartao text-texto">{resumo.total}</p>
+          </div>
+          <div className="rounded-input bg-verde-suave p-3">
+            <p className="text-corpo-sm text-texto-secundario">Presentes</p>
+            <p className="text-titulo-cartao text-texto">{resumo.presentes}</p>
+          </div>
+          <div className="rounded-input bg-vermelho-suave p-3">
+            <p className="text-corpo-sm text-texto-secundario">Faltas</p>
+            <p className="text-titulo-cartao text-texto">{resumo.faltas}</p>
+          </div>
+          <div className="rounded-input bg-fundo p-3">
+            <p className="text-corpo-sm text-texto-secundario">Pendentes</p>
+            <p className="text-titulo-cartao text-texto">{resumo.pendentes}</p>
+          </div>
+          <div className="col-span-2 rounded-input bg-ambar-suave p-3 sm:col-span-1">
+            <p className="text-corpo-sm text-texto-secundario">Avaliação</p>
+            <p className="text-corpo-sm font-bold text-texto">
+              Faltam avaliar {resumo.semAvaliacao}
+            </p>
+          </div>
+        </div>
+      </Cartao>
+
+      {erroSalvar && <MensagemErro mensagem={erroSalvar} />}
+
+      {avisoSucesso && (
+        <div className="rounded-input bg-verde-suave p-4 text-corpo-sm font-bold text-texto">
+          {avisoSucesso}
+        </div>
+      )}
+
+      {presencas.length === 0 ? (
+        <EstadoVazio mensagem="Nenhuma criança matriculada nesta oficina/turma." />
+      ) : (
+        <div className="space-y-3">
+          {presencas.map((item) => {
+            const atual = marcacoes[item.crianca.id] ?? {
+              criancaId: item.crianca.id,
+              status: item.status,
+              comportamento: item.comportamento,
+            };
+            const estaPresente = atual.status === "PRESENTE";
+            const faltou = atual.status === "FALTOU";
+
+            return (
+              <Cartao key={item.crianca.id}>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="font-bold text-texto">{item.crianca.nome}</p>
+                    <p className="text-corpo-sm text-texto-secundario">
+                      Status:{" "}
+                      {estaPresente
+                        ? "Presente"
+                        : faltou
+                          ? "Faltou"
+                          : "Pendente"}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div className="flex gap-2">
+                      <Botao
+                        variante={estaPresente ? "primario" : "contorno"}
+                        tamanho="pequeno"
+                        onClick={() =>
+                          marcarStatus(item.crianca.id, "PRESENTE")
+                        }
+                        disabled={salvando}
+                      >
+                        Presente
+                      </Botao>
+                      <Botao
+                        variante={faltou ? "perigo" : "contorno"}
+                        tamanho="pequeno"
+                        onClick={() => marcarStatus(item.crianca.id, "FALTOU")}
+                        disabled={salvando}
+                      >
+                        Faltou
+                      </Botao>
+                    </div>
+
+                    {estaPresente && (
+                      <div className="flex items-center gap-2 pt-1 sm:pt-0">
+                        <span className="text-corpo-sm text-texto-secundario">
+                          Estrelas:
+                        </span>
+                        <Estrelas
+                          valor={atual.comportamento ?? null}
+                          aoMudar={(nota) =>
+                            marcarEstrelas(item.crianca.id, nota)
+                          }
+                          desabilitado={salvando}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </Cartao>
+            );
+          })}
+        </div>
+      )}
+
+      {presencas.length > 0 && (
+        <div className="flex justify-end pt-2">
+          <Botao onClick={handleSalvar} disabled={salvando}>
+            {salvando ? "Salvando chamada..." : "Salvar chamada"}
+          </Botao>
+        </div>
+      )}
+    </div>
+  );
+}
