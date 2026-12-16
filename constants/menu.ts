@@ -1,4 +1,3 @@
-
 /** Relaciona cada item de navegação aos perfis autorizados. */
 import { ROTAS } from "@/constants/rotas";
 import type { Perfil } from "@/types/usuario";
@@ -40,6 +39,11 @@ export const ITENS_MENU = [
     {
         titulo: "Calendário",
         rota: ROTAS.calendario,
+        perfis: todos
+    },
+    {
+        titulo: "Chamada",
+        rota: ROTAS.chamada,
         perfis: todos
     },
     {
