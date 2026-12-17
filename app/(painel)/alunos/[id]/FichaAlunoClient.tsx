@@ -2,8 +2,10 @@
 
 import { useCallback, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useSessao } from "@/contexts/SessaoContext";
 import { useConsulta } from "@/hooks/useConsulta";
 import { buscarAluno, listarMatriculasAluno } from "@/services/alunos";
+import { formatarTelefone } from "@/lib/telefone";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
@@ -30,6 +32,17 @@ function Campo({ rotulo, valor }: { rotulo: string; valor?: string | number | nu
   );
 }
 
+/** "Nome (nome social)", quando a pessoa tem nome social. */
+function comNomeSocial(nome?: string | null, nomeSocial?: string | null) {
+  if (!nome) return nomeSocial;
+  return nomeSocial ? `${nomeSocial} (${nome})` : nome;
+}
+
+function simOuNao(valor?: boolean) {
+  if (valor === undefined) return undefined;
+  return valor ? "Sim" : "Não";
+}
+
 function varianteStatusMatricula(status: string) {
   if (status === "ATIVA") return "sucesso" as const;
   if (status === "CONCLUIDA") return "info" as const;
@@ -40,6 +53,8 @@ export default function PaginaFichaAluno() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const id = params.id;
+  const { usuario } = useSessao();
+  const podeEditar = usuario?.role === "ADMIN" || usuario?.role === "COORDENADOR";
 
   const [aba, setAba] = useState<"ficha" | "historico">("ficha");
 
@@ -91,7 +106,7 @@ export default function PaginaFichaAluno() {
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-titulo-pagina text-texto">
-              {aluno.nomeSocial ? `${aluno.nomeSocial} (${aluno.nome})` : aluno.nome}
+              {aluno.nome}
             </h1>
             <Badge variante={aluno.ativo ? "sucesso" : "neutro"}>
               {aluno.ativo ? "Ativo" : "Inativo"}
@@ -103,9 +118,14 @@ export default function PaginaFichaAluno() {
           </p>
         </div>
 
-        <Botao variante="contorno" onClick={() => router.push("/alunos")}>
-          Voltar para alunos
-        </Botao>
+        <div className="flex flex-wrap gap-2">
+          {podeEditar && (
+            <Botao onClick={() => router.push(`/alunos/${id}/editar`)}>Editar ficha</Botao>
+          )}
+          <Botao variante="contorno" onClick={() => router.push("/alunos")}>
+            Voltar para alunos
+          </Botao>
+        </div>
       </div>
 
       <div
@@ -139,8 +159,7 @@ export default function PaginaFichaAluno() {
         <>
           <Cartao titulo="Dados pessoais">
             <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Campo rotulo="Nome civil" valor={aluno.nome} />
-              <Campo rotulo="Nome social" valor={aluno.nomeSocial} />
+              <Campo rotulo="Nome" valor={aluno.nome} />
               <Campo
                 rotulo="Data de nascimento"
                 valor={`${formatarData(aluno.dataNascimento)} (${aluno.idade} anos)`}
@@ -158,7 +177,14 @@ export default function PaginaFichaAluno() {
               <Campo rotulo="Cor / Raça" valor={aluno.corRaca} />
               <Campo rotulo="CPF" valor={aluno.cpf} />
               <Campo rotulo="RG" valor={aluno.rg} />
-              <Campo rotulo="Nacionalidade" valor={aluno.nacionalidade} />
+              <Campo
+                rotulo="Nacionalidade"
+                valor={
+                  aluno.paisOrigem
+                    ? `${aluno.nacionalidade ?? "Estrangeira"} (${aluno.paisOrigem})`
+                    : aluno.nacionalidade
+                }
+              />
               <Campo
                 rotulo="Naturalidade"
                 valor={
@@ -189,14 +215,26 @@ export default function PaginaFichaAluno() {
           {temFamiliaOuEndereco && (
             <Cartao titulo="Família e endereço">
               <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <Campo rotulo="Nome da mãe" valor={aluno.nomeMae} />
+                <Campo
+                  rotulo="Mãe"
+                  valor={comNomeSocial(aluno.nomeMae, aluno.nomeSocialMae)}
+                />
                 <Campo rotulo="Escolaridade da mãe" valor={aluno.escolaridadeMae?.nome} />
                 <Campo rotulo="Profissão da mãe" valor={aluno.profissaoMae} />
-                <Campo rotulo="Nome do pai" valor={aluno.nomePai} />
+                <Campo rotulo="Local de trabalho da mãe" valor={aluno.localTrabalhoMae} />
+                <Campo
+                  rotulo="Pai"
+                  valor={comNomeSocial(aluno.nomePai, aluno.nomeSocialPai)}
+                />
                 <Campo rotulo="Escolaridade do pai" valor={aluno.escolaridadePai?.nome} />
                 <Campo rotulo="Profissão do pai" valor={aluno.profissaoPai} />
-                <Campo rotulo="Responsável na ficha" valor={aluno.responsavelNome} />
+                <Campo rotulo="Local de trabalho do pai" valor={aluno.localTrabalhoPai} />
+                <Campo
+                  rotulo="Responsável pela criança"
+                  valor={comNomeSocial(aluno.responsavelNome, aluno.nomeSocialResponsavel)}
+                />
                 <Campo rotulo="Parentesco" valor={aluno.parentescoResponsavel} />
+                <Campo rotulo="Reside com" valor={aluno.resideCom} />
                 <Campo rotulo="Total de pessoas na casa" valor={aluno.totalPessoasCasa} />
                 <Campo rotulo="Tipo de moradia" valor={aluno.tipoMoradia?.nome} />
                 {aluno.recebeBolsaFamilia !== undefined && (
@@ -205,8 +243,12 @@ export default function PaginaFichaAluno() {
                     valor={aluno.recebeBolsaFamilia ? "Sim" : "Não"}
                   />
                 )}
-                <Campo rotulo="Telefone / Celular" valor={aluno.telefoneCelular} />
-                <Campo rotulo="Rua" valor={aluno.rua} />
+                <Campo rotulo="Telefone fixo" valor={formatarTelefone(aluno.telefoneFixo)} />
+                <Campo rotulo="Celular" valor={formatarTelefone(aluno.telefoneCelular)} />
+                <Campo
+                  rotulo="Endereço"
+                  valor={[aluno.rua, aluno.numero && `nº ${aluno.numero}`].filter(Boolean).join(", ")}
+                />
                 <Campo rotulo="Bairro" valor={aluno.bairro} />
                 <Campo
                   rotulo="Cidade / UF"
@@ -217,6 +259,7 @@ export default function PaginaFichaAluno() {
                   }
                 />
                 <Campo rotulo="CEP" valor={aluno.cep} />
+                <Campo rotulo="Zona rural" valor={simOuNao(aluno.zonaRural)} />
                 <Campo rotulo="Irmãos / Gêmeos" valor={aluno.irmaosGemeos} />
               </dl>
             </Cartao>
@@ -246,6 +289,25 @@ export default function PaginaFichaAluno() {
             </Cartao>
           )}
 
+          <Cartao titulo="Emergência e autorizações">
+            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Campo
+                rotulo="Em caso de emergência, comunicar"
+                valor={
+                  aluno.emergenciaNome
+                    ? `${aluno.emergenciaNome}${aluno.emergenciaParentesco ? ` (${aluno.emergenciaParentesco})` : ""}`
+                    : "Não informado"
+                }
+              />
+              <Campo rotulo="Telefones de emergência" valor={aluno.emergenciaTelefones} />
+              <Campo rotulo="Uso de imagem" valor={aluno.autorizaUsoImagem ? "Autorizado" : "Não autorizado"} />
+              <Campo
+                rotulo="Deslocamento fora do projeto"
+                valor={aluno.autorizaDeslocamento ? "Autorizado" : "Não autorizado"}
+              />
+            </dl>
+          </Cartao>
+
           <Cartao titulo="Saúde e restrições">
             <div className="space-y-4">
               <div className="flex flex-wrap gap-2">
@@ -273,6 +335,10 @@ export default function PaginaFichaAluno() {
                 <Campo rotulo="Descrição da deficiência" valor={aluno.descricaoDeficiencia} />
                 <Campo rotulo="Convênio médico" valor={aluno.convenioMedico} />
                 <Campo rotulo="Tratamento médico" valor={aluno.tratamentoMedico} />
+                <Campo rotulo="Providências" valor={aluno.providenciasTratamento} />
+                <Campo rotulo="Medicamento controlado" valor={aluno.medicamentoControlado} />
+                <Campo rotulo="Dosagem" valor={aluno.medicamentoDosagem} />
+                <Campo rotulo="Horário do medicamento" valor={aluno.medicamentoHorario} />
                 <Campo rotulo="Restrição de medicamentos" valor={aluno.restricaoMedicamentos} />
                 <Campo
                   rotulo="Restrições alimentares"

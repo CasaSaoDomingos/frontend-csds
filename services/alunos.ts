@@ -3,7 +3,7 @@ import type { Paginado } from "@/types/api";
 import type {
   AlunoDetalhe,
   AlunoResumo,
-  CriarAlunoInput,
+  FichaAlunoInput,
   FiltrosAlunos,
   HistoricoAluno,
   MatriculaAluno,
@@ -40,14 +40,23 @@ export const listarAlunos = (filtros: FiltrosAlunos = {}) =>
 
 export const buscarAluno = (id: string) => api<AlunoDetalhe>(`/criancas/${id}`);
 
-export const criarAluno = async (body: CriarAlunoInput): Promise<AlunoDetalhe> => {
-  const resposta = await api<
-    AlunoDetalhe | { crianca: AlunoDetalhe } | { data: AlunoDetalhe }
-  >("/criancas", { method: "POST", body });
+export const criarAluno = async (body: FichaAlunoInput): Promise<AlunoDetalhe> => {
+  const resposta = await api<{ crianca: AlunoDetalhe }>("/criancas", {
+    method: "POST",
+    body,
+  });
+  return resposta.crianca;
+};
 
-  if ("crianca" in resposta) return resposta.crianca;
-  if ("data" in resposta) return resposta.data;
-  return resposta;
+export const atualizarAluno = async (
+  id: string,
+  body: FichaAlunoInput,
+): Promise<AlunoDetalhe> => {
+  const resposta = await api<{ crianca: AlunoDetalhe }>(`/criancas/${id}`, {
+    method: "PUT",
+    body,
+  });
+  return resposta.crianca;
 };
 
 export const listarHistoricoAluno = (id: string, page = 1, limit = 50) =>

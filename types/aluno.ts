@@ -27,7 +27,6 @@ export type VulnerabilidadeSocial = {
 export type AlunoResumo = {
   id: string;
   nome: string;
-  nomeSocial?: string | null;
   dataNascimento: string;
   idade: number;
   serie?: string | null;
@@ -51,10 +50,21 @@ export type AlunoDetalhe = AlunoResumo & {
   diabetes: boolean;
   asma: boolean;
   tratamentoMedico?: string | null;
+  providenciasTratamento?: string | null;
   restricaoMedicamentos?: string | null;
   usoMedicamentosControlados: boolean;
+  medicamentoControlado?: string | null;
+  medicamentoDosagem?: string | null;
+  medicamentoHorario?: string | null;
   restricoesAlimentares: { id: string; nome: string }[];
   pessoasAutorizadasBuscar?: string | null;
+
+  // Termo de imagem e contato de emergência (retornados para todos os perfis)
+  autorizaUsoImagem: boolean;
+  autorizaDeslocamento: boolean;
+  emergenciaNome?: string | null;
+  emergenciaParentesco?: string | null;
+  emergenciaTelefones?: string | null;
   responsaveis: VinculoResponsavel[];
 
   // Campos extras (retornados apenas para COORDENADOR / ADMIN)
@@ -70,19 +80,28 @@ export type AlunoDetalhe = AlunoResumo & {
   municipioNascimento?: string | null;
   ufNascimento?: string | null;
   nomeMae?: string | null;
+  nomeSocialMae?: string | null;
   escolaridadeMae?: { id: string; nome: string; baixa?: boolean } | null;
   profissaoMae?: string | null;
+  localTrabalhoMae?: string | null;
   nomePai?: string | null;
+  nomeSocialPai?: string | null;
   escolaridadePai?: { id: string; nome: string; baixa?: boolean } | null;
   profissaoPai?: string | null;
+  localTrabalhoPai?: string | null;
   responsavelNome?: string | null;
+  nomeSocialResponsavel?: string | null;
   parentescoResponsavel?: string | null;
+  resideCom?: string | null;
   totalPessoasCasa?: number | null;
   tipoMoradia?: { id: string; nome: string; precaria?: boolean } | null;
   rua?: string | null;
+  numero?: string | null;
   cidade?: string | null;
   uf?: string | null;
   cep?: string | null;
+  zonaRural?: boolean;
+  telefoneFixo?: string | null;
   telefoneCelular?: string | null;
   escolaOrigem?: string | null;
   cidadeEscola?: string | null;
@@ -118,15 +137,8 @@ export type MatriculaAluno = {
   };
 };
 
-export type CriarAlunoInput = {
-  nome: string;
-  dataNascimento: string;
-  nomeMae: string;
-  bairro: string;
-  cidade: string;
-  turmaId?: string | null;
-  consentimentoLgpd: boolean;
-};
+/** Corpo da ficha enviado no cadastro e na edição (POST e PUT /criancas). */
+export type FichaAlunoInput = Record<string, string | number | boolean | string[] | null>;
 
 export type FiltrosAlunos = {
   q?: string;
