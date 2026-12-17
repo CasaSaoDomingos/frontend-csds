@@ -10,4 +10,5 @@ export type Dominio = {
 export type Dominios = {
     escolaridades: Dominio[];
     tiposMoradia: Dominio[];
+    restricoesAlimentares?: { id: string; nome: string }[];
 };
