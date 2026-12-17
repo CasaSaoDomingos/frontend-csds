@@ -43,12 +43,12 @@ export function PainelLayoutClient({ children }: { children: ReactNode }) {
         <div className="flex-1 min-w-0">
           {usuario && <BarraSuperior />}
           <main className="p-4">
-            {semPermissao && (
-              <p>Você não tem permissão para ver esta página.</p>
+            {/* Sem permissão, a tela nem é montada: não busca dados nem os deixa escondidos na página. */}
+            {semPermissao ? (
+              <p role="alert">Você não tem permissão para ver esta página.</p>
+            ) : (
+              usuario && children
             )}
-            <div className={semPermissao ? "hidden" : undefined}>
-              {children}
-            </div>
           </main>
         </div>
       </div>
