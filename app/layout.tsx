@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { SwrProvider } from "@/components/providers/SwrProvider";
 import { SessaoProvider } from "@/contexts/SessaoContext";
 import "./globals.css";
 
@@ -21,10 +22,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plusJakartaSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {/* Disponibiliza a sessão do usuário para todas as páginas. */}
-        <SessaoProvider>
-          {children}
-        </SessaoProvider>
+        <SwrProvider>
+          {/* Disponibiliza a sessão do usuário para todas as páginas. */}
+          <SessaoProvider>{children}</SessaoProvider>
+        </SwrProvider>
       </body>
     </html>
   );
