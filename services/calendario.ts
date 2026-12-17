@@ -1,0 +1,127 @@
+import { api } from "@/services/api";
+import type {
+  CancelarSessaoPayload,
+  CriarDiaNaoLetivoPayload,
+  CriarOuEditarHorarioPayload,
+  DiaNaoLetivo,
+  GerarSessoesPayload,
+  HorarioAula,
+  OpcaoSimples,
+  ProfessorResumo,
+  RemarcarSessaoPayload,
+  ResultadoGerarSessoes,
+  SessaoAula,
+} from "@/types/calendario";
+
+type ListaOuPaginado<T> = T[] | { data?: T[] };
+
+function extrairLista<T>(resposta: ListaOuPaginado<T>): T[] {
+  if (Array.isArray(resposta)) return resposta;
+  return Array.isArray(resposta.data) ? resposta.data : [];
+}
+
+export async function listarSessoes(filtros: {
+  de: string;
+  ate: string;
+  turmaId?: string;
+  oficinaId?: string;
+}): Promise<SessaoAula[]> {
+  const params = new URLSearchParams();
+  params.set("de", filtros.de);
+  params.set("ate", filtros.ate);
+  if (filtros.turmaId) params.set("turmaId", filtros.turmaId);
+  if (filtros.oficinaId) params.set("oficinaId", filtros.oficinaId);
+
+  const resposta = await api<ListaOuPaginado<SessaoAula>>(
+    `/sessoes?${params.toString()}`,
+  );
+  return extrairLista(resposta);
+}
+
+export function gerarSessoes(body: GerarSessoesPayload) {
+  return api<ResultadoGerarSessoes>("/sessoes/gerar", {
+    method: "POST",
+    body,
+  });
+}
+
+export function remarcarSessao(id: string, body: RemarcarSessaoPayload) {
+  return api<{ message?: string; sessao?: SessaoAula }>(
+    `/sessoes/${id}/remarcacao`,
+    {
+      method: "POST",
+      body,
+    },
+  );
+}
+
+export function cancelarSessao(id: string, body: CancelarSessaoPayload) {
+  return api<{ message?: string; sessao?: SessaoAula }>(
+    `/sessoes/${id}/cancelamento`,
+    {
+      method: "POST",
+      body,
+    },
+  );
+}
+
+export async function listarHorarios(): Promise<HorarioAula[]> {
+  const resposta = await api<ListaOuPaginado<HorarioAula>>("/horarios");
+  return extrairLista(resposta);
+}
+
+export function salvarHorario(
+  id: string | null,
+  body: CriarOuEditarHorarioPayload,
+) {
+  return api<{ message?: string; horario?: HorarioAula }>(
+    id ? `/horarios/${id}` : "/horarios",
+    {
+      method: id ? "PUT" : "POST",
+      body,
+    },
+  );
+}
+
+export function desativarHorario(id: string) {
+  return api(`/horarios/${id}`, { method: "DELETE" });
+}
+
+export async function listarProfessores(): Promise<ProfessorResumo[]> {
+  const resposta = await api<ListaOuPaginado<ProfessorResumo>>(
+    "/usuarios/professores",
+  );
+  return extrairLista(resposta);
+}
+
+export async function listarDiasNaoLetivos(): Promise<DiaNaoLetivo[]> {
+  const resposta =
+    await api<ListaOuPaginado<DiaNaoLetivo>>("/dias-nao-letivos");
+  return extrairLista(resposta);
+}
+
+export function criarDiaNaoLetivo(body: CriarDiaNaoLetivoPayload) {
+  return api<{ message?: string; diaNaoLetivo?: DiaNaoLetivo }>(
+    "/dias-nao-letivos",
+    {
+      method: "POST",
+      body,
+    },
+  );
+}
+
+export function removerDiaNaoLetivo(id: string) {
+  return api(`/dias-nao-letivos/${id}`, { method: "DELETE" });
+}
+
+export async function listarTurmasCalendario(): Promise<OpcaoSimples[]> {
+  const resposta = await api<ListaOuPaginado<OpcaoSimples>>("/turmas");
+  return extrairLista(resposta);
+}
+
+export async function listarOficinasCalendario(): Promise<OpcaoSimples[]> {
+  const resposta = await api<ListaOuPaginado<OpcaoSimples>>(
+    "/oficinas?ativa=true&limit=200",
+  );
+  return extrairLista(resposta);
+}
