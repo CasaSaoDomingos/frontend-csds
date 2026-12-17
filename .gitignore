@@ -40,3 +40,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Backups locais
+/refactor/
+/webpage/
+.backup-*/
+
+/refactor/
+/webpage/
+/webpage-copia/
+
+/backup-issue26/

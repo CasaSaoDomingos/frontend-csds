@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
@@ -17,9 +17,9 @@ import {
   atualizarOficina,
   criarOficina,
   desativarOficina,
-  listarOficinas,
 } from "@/services/oficinas";
 import type { Oficina } from "@/types/oficina";
+import { useRecurso } from "@/hooks/useRecurso";
 
 const OPCOES_SITUACAO: OpcaoSelect[] = [
   { valor: "TODAS", rotulo: "Todas" },
@@ -31,9 +31,8 @@ export default function OficinasPage() {
   const { usuario } = useSessao();
   const podeGerenciar = usuario?.role === "ADMIN" || usuario?.role === "COORDENADOR";
 
-  const [oficinas, setOficinas] = useState<Oficina[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState("");
+  const { dados: listaOficinas, carregando, erro, recarregar } = useRecurso<Oficina[]>("/oficinas");
+  const oficinas = listaOficinas ?? [];
 
   const [busca, setBusca] = useState("");
   const [filtroSituacao, setFiltroSituacao] = useState("ATIVAS");
@@ -50,21 +49,7 @@ export default function OficinasPage() {
   const [desativando, setDesativando] = useState(false);
   const [erroDesativar, setErroDesativar] = useState("");
 
-  function recarregar() {
-    setCarregando(true);
-    setErro("");
-    listarOficinas()
-      .then(setOficinas)
-      .catch((e: Error) => setErro(e.message))
-      .finally(() => setCarregando(false));
-  }
 
-  useEffect(() => {
-    listarOficinas()
-      .then(setOficinas)
-      .catch((e: Error) => setErro(e.message))
-      .finally(() => setCarregando(false));
-  }, []);
 
   function abrirCriacao() {
     setOficinaEmEdicao(null);

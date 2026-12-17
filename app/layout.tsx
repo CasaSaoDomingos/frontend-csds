@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { SessaoProvider } from "@/contexts/SessaoContext";
+import { ProvedorCache } from "@/components/providers/ProvedorCache";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -14,16 +15,12 @@ export const metadata: Metadata = {
   description: "Educação, fé e oportunidades para um futuro melhor.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${plusJakartaSans.variable} h-full antialiased`}
-    >
+    <html lang="pt-BR" className={`${plusJakartaSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        {/* Disponibiliza a sessão do usuário para todas as páginas. */}
         <SessaoProvider>
-          {children}
+          <ProvedorCache>{children}</ProvedorCache>
         </SessaoProvider>
       </body>
     </html>

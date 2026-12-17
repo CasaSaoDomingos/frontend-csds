@@ -1,31 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import useSWR from "swr";
+import { chaveConsulta } from "@/lib/chavesConsulta";
 
-/** Executa consultas assíncronas e permite recarregar os dados após mutações. */
-export function useConsulta<T>(buscar: () => Promise<T>) {
-  const [dados, setDados] = useState<T | null>(null);
-  const [erro, setErro] = useState("");
-  const [versao, setVersao] = useState(0);
-  const [concluida, setConcluida] = useState(-1);
+/**
+ * Adaptador compatível com as telas existentes.
+ * Preserva dados/erro/carregando/recarregar, usando cache e deduplicação SWR.
+ * 'buscar' deve ser função estável importada do serviço.
+ * Passe chave explícita quando a consulta possuir parâmetros.
+ */
+export function useConsulta<T>(buscar: () => Promise<T>, chave?: string) {
+  const { data, error, isLoading, mutate } = useSWR<T, Error>(
+    chave ?? chaveConsulta(buscar),
+    buscar,
+  );
 
-  useEffect(() => {
-    let ativo = true;
-    buscar()
-      .then((resultado) => {
-        if (ativo) {
-          setDados(resultado);
-          setErro("");
-        }
-      })
-      .catch((falha: unknown) => {
-        if (ativo) setErro(falha instanceof Error ? falha.message : "Falha na consulta.");
-      })
-      .finally(() => {
-        if (ativo) setConcluida(versao);
-      });
-    return () => { ativo = false; };
-  }, [buscar, versao]);
-
-  return { dados, erro, carregando: concluida !== versao, recarregar: () => setVersao((atual) => atual + 1) };
+  return {
+    dados: data ?? null,
+    erro: error?.message ?? "",
+    carregando: isLoading,
+    recarregar: () => { void mutate(); },
+  };
 }
