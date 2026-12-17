@@ -8,6 +8,10 @@ import type {
   HistoricoAluno,
   MatriculaAluno,
 } from "@/types/aluno";
+import type {
+  CriarHistoricoInput,
+  RelatorioComportamentoAluno,
+} from "@/types/historico";
 
 function montarQuery(params: Record<string, string | number | undefined>) {
   const query = new URLSearchParams();
@@ -50,6 +54,18 @@ export const listarHistoricoAluno = (id: string, page = 1, limit = 50) =>
   api<Paginado<HistoricoAluno>>(
     `/criancas/${id}/historico${montarQuery({ page, limit })}`,
   );
+
+export const criarHistoricoAluno = (id: string, body: CriarHistoricoInput) =>
+  api<{ message: string; registro: HistoricoAluno }>(
+    `/criancas/${id}/historico`,
+    {
+      method: "POST",
+      body,
+    },
+  );
+
+export const buscarRelatorioComportamentoAluno = (id: string) =>
+  api<RelatorioComportamentoAluno>(`/relatorios/criancas/${id}`);
 
 export const listarMatriculasAluno = (criancaId: string, page = 1, limit = 50) =>
   api<Paginado<MatriculaAluno>>(
