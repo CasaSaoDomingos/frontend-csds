@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSessao } from "@/contexts/SessaoContext";
 import { useConsulta } from "@/hooks/useConsulta";
-import { ErroApi } from "@/services/api";
-import { criarAluno, listarAlunos } from "@/services/alunos";
+import { listarAlunos } from "@/services/alunos";
 import { listarTurmas } from "@/services/turmas";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
@@ -15,7 +14,6 @@ import { Cartao } from "@/components/ui/Cartao";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { Input } from "@/components/ui/Input";
 import { MensagemErro } from "@/components/ui/MensagemErro";
-import { Modal } from "@/components/ui/Modal";
 import { Paginacao } from "@/components/ui/Paginacao";
 import { Select } from "@/components/ui/Select";
 import { Tabela, type ColunaTabela } from "@/components/ui/Tabela";
@@ -38,18 +36,6 @@ export default function PaginaAlunos() {
   const [deficiencia, setDeficiencia] = useState("");
   const [pagina, setPagina] = useState(1);
 
-  // Modal de cadastro simples
-  const [modalAberto, setModalAberto] = useState(false);
-  const [nome, setNome] = useState("");
-  const [dataNascimento, setDataNascimento] = useState("");
-  const [nomeMae, setNomeMae] = useState("");
-  const [bairroCadastro, setBairroCadastro] = useState("");
-  const [cidade, setCidade] = useState("");
-  const [turmaCadastro, setTurmaCadastro] = useState("");
-  const [consentimentoLgpd, setConsentimentoLgpd] = useState(false);
-  const [salvando, setSalvando] = useState(false);
-  const [erroModal, setErroModal] = useState("");
-
   const { dados: turmas } = useConsulta(listarTurmas);
 
   const consultarAlunos = useCallback(
@@ -68,12 +54,7 @@ export default function PaginaAlunos() {
     [busca, turmaId, ativo, bairro, bolsaFamilia, deficiencia, pagina, podeGerenciar],
   );
 
-  const {
-    dados: resultado,
-    erro,
-    carregando,
-    recarregar,
-  } = useConsulta(consultarAlunos);
+  const { dados: resultado, erro, carregando } = useConsulta(consultarAlunos);
 
   const opcoesTurmas = (turmas ?? [])
     .filter((t) => t.ativa)
@@ -89,63 +70,6 @@ export default function PaginaAlunos() {
     setPagina(1);
   }
 
-  function abrirModalCadastro() {
-    setNome("");
-    setDataNascimento("");
-    setNomeMae("");
-    setBairroCadastro("");
-    setCidade("");
-    setTurmaCadastro("");
-    setConsentimentoLgpd(false);
-    setErroModal("");
-    setModalAberto(true);
-  }
-
-  async function aoSalvarCadastro(e: FormEvent) {
-    e.preventDefault();
-    setErroModal("");
-
-    if (!consentimentoLgpd) {
-      setErroModal(
-        "É obrigatório confirmar o consentimento LGPD dos responsáveis legais.",
-      );
-      return;
-    }
-
-    setSalvando(true);
-    try {
-      const novo = await criarAluno({
-        nome: nome.trim(),
-        dataNascimento,
-        nomeMae: nomeMae.trim(),
-        bairro: bairroCadastro.trim(),
-        cidade: cidade.trim(),
-        turmaId: turmaCadastro || null,
-        consentimentoLgpd: true,
-      });
-      setModalAberto(false);
-      recarregar();
-      if (novo?.id) {
-        router.push(`/alunos/${novo.id}`);
-      }
-    } catch (falha: unknown) {
-      if (falha instanceof ErroApi && falha.status === 409) {
-        setErroModal(
-          falha.message ||
-            "Este aluno já está cadastrado (mesmo nome, data de nascimento e nome da mãe).",
-        );
-      } else {
-        setErroModal(
-          falha instanceof Error
-            ? falha.message
-            : "Não foi possível cadastrar o aluno.",
-        );
-      }
-    } finally {
-      setSalvando(false);
-    }
-  }
-
   const colunas: ColunaTabela<AlunoResumo>[] = [
     {
       chave: "nome",
@@ -156,7 +80,7 @@ export default function PaginaAlunos() {
             href={`/alunos/${aluno.id}`}
             className="font-bold text-secundaria hover:underline"
           >
-            {aluno.nomeSocial ? `${aluno.nomeSocial} (${aluno.nome})` : aluno.nome}
+            {aluno.nome}
           </Link>
           {podeGerenciar && aluno.bairro && (
             <span className="text-corpo-sm text-texto-secundario">
@@ -215,7 +139,7 @@ export default function PaginaAlunos() {
           </p>
         </div>
         {podeGerenciar && (
-          <Botao onClick={abrirModalCadastro}>+ Novo aluno</Botao>
+          <Botao onClick={() => router.push("/alunos/novo")}>+ Novo aluno</Botao>
         )}
       </div>
 
@@ -332,88 +256,6 @@ export default function PaginaAlunos() {
         )}
       </Cartao>
 
-      <Modal
-        aberto={modalAberto}
-        aoFechar={() => setModalAberto(false)}
-        titulo="Cadastrar novo aluno"
-      >
-        <form onSubmit={aoSalvarCadastro} className="space-y-4">
-          {erroModal && <MensagemErro mensagem={erroModal} />}
-
-          <Input
-            label="Nome completo *"
-            required
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-          />
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Data de nascimento *"
-              type="date"
-              required
-              value={dataNascimento}
-              onChange={(e) => setDataNascimento(e.target.value)}
-            />
-            <Select
-              label="Turma (opcional)"
-              placeholder="Sem turma definida"
-              opcoes={opcoesTurmas}
-              value={turmaCadastro}
-              onChange={(e) => setTurmaCadastro(e.target.value)}
-            />
-          </div>
-
-          <Input
-            label="Nome da mãe *"
-            required
-            value={nomeMae}
-            onChange={(e) => setNomeMae(e.target.value)}
-          />
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Bairro *"
-              required
-              value={bairroCadastro}
-              onChange={(e) => setBairroCadastro(e.target.value)}
-            />
-            <Input
-              label="Cidade *"
-              required
-              value={cidade}
-              onChange={(e) => setCidade(e.target.value)}
-            />
-          </div>
-
-          <label className="flex items-start gap-2 rounded-input border border-divisor bg-fundo p-3 text-corpo-sm text-texto">
-            <input
-              type="checkbox"
-              required
-              checked={consentimentoLgpd}
-              onChange={(e) => setConsentimentoLgpd(e.target.checked)}
-              className="mt-1"
-            />
-            <span>
-              Confirmo que os responsáveis legais assinaram o termo de
-              consentimento LGPD para tratamento dos dados deste aluno. *
-            </span>
-          </label>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <Botao
-              variante="contorno"
-              onClick={() => setModalAberto(false)}
-              disabled={salvando}
-            >
-              Cancelar
-            </Botao>
-            <Botao type="submit" disabled={salvando}>
-              {salvando ? "Salvando..." : "Cadastrar aluno"}
-            </Botao>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 }
