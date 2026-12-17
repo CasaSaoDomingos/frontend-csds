@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { formatarData } from "@/lib/datas";
 import {
   abrirChamada,
   buscarChamada,
   salvarChamada,
 } from "@/services/chamada";
+import { criarRelato } from "@/services/relatos";
 import type { Chamada, Marcacao, StatusPresenca } from "@/types/chamada";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
@@ -19,6 +20,11 @@ import { MensagemErro } from "@/components/ui/MensagemErro";
 
 type ChamadaSessaoClientProps = {
   sessaoId: string;
+};
+
+type CriancaAlvoRelato = {
+  id: string;
+  nome: string;
 };
 
 function mapearMarcacoes(dados: Chamada): Record<string, Marcacao> {
@@ -41,6 +47,13 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
   const [salvando, setSalvando] = useState(false);
   const [erroSalvar, setErroSalvar] = useState("");
   const [avisoSucesso, setAvisoSucesso] = useState("");
+
+  // Modal de relato
+  const [criancaRelato, setCriancaRelato] =
+    useState<CriancaAlvoRelato | null>(null);
+  const [textoRelato, setTextoRelato] = useState("");
+  const [enviandoRelato, setEnviandoRelato] = useState(false);
+  const [erroRelato, setErroRelato] = useState("");
 
   useEffect(() => {
     if (!sessaoId) return;
@@ -116,6 +129,54 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
       }
       return proximo;
     });
+  }
+
+  function abrirModalRelato(crianca: CriancaAlvoRelato) {
+    setCriancaRelato(crianca);
+    setTextoRelato("");
+    setErroRelato("");
+  }
+
+  function fecharModalRelato() {
+    if (enviandoRelato) return;
+    setCriancaRelato(null);
+    setTextoRelato("");
+    setErroRelato("");
+  }
+
+  async function handleEnviarRelato(e: FormEvent) {
+    e.preventDefault();
+    if (!criancaRelato) return;
+
+    const textoLimpo = textoRelato.trim();
+    if (textoLimpo.length < 5) {
+      setErroRelato("O relato deve ter pelo menos 5 caracteres.");
+      return;
+    }
+
+    setEnviandoRelato(true);
+    setErroRelato("");
+
+    try {
+      await criarRelato({
+        sessaoId,
+        criancaId: criancaRelato.id,
+        texto: textoLimpo,
+      });
+      setAvisoSucesso(
+        `Relato de comportamento registrado para ${criancaRelato.nome}.`,
+      );
+      setCriancaRelato(null);
+      setTextoRelato("");
+    } catch (err: unknown) {
+      setErroRelato(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível registrar o relato.",
+      );
+    } finally {
+      setEnviandoRelato(false);
+    }
   }
 
   async function handleSalvar() {
@@ -274,7 +335,7 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
                   </div>
 
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <Botao
                         variante={estaPresente ? "primario" : "contorno"}
                         tamanho="pequeno"
@@ -292,6 +353,19 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
                         disabled={salvando}
                       >
                         Faltou
+                      </Botao>
+                      <Botao
+                        variante="contorno"
+                        tamanho="pequeno"
+                        onClick={() =>
+                          abrirModalRelato({
+                            id: item.crianca.id,
+                            nome: item.crianca.nome,
+                          })
+                        }
+                        disabled={salvando}
+                      >
+                        Relatar
                       </Botao>
                     </div>
 
@@ -322,6 +396,69 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
           <Botao onClick={handleSalvar} disabled={salvando}>
             {salvando ? "Salvando chamada..." : "Salvar chamada"}
           </Botao>
+        </div>
+      )}
+
+      {criancaRelato && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-input border border-divisor bg-superficie p-6 shadow-lg">
+            <form onSubmit={handleEnviarRelato} className="space-y-4">
+              <div>
+                <h2 className="text-titulo-cartao text-texto">
+                  Relato de comportamento
+                </h2>
+                <p className="mt-1 text-corpo-sm text-texto-secundario">
+                  Aluno(a): <strong>{criancaRelato.nome}</strong>
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="texto-relato"
+                  className="text-corpo-sm font-medium text-texto"
+                >
+                  Descrição do ocorrido
+                </label>
+                <textarea
+                  id="texto-relato"
+                  rows={4}
+                  minLength={5}
+                  maxLength={2000}
+                  required
+                  value={textoRelato}
+                  onChange={(e) => {
+                    setTextoRelato(e.target.value);
+                    if (erroRelato) setErroRelato("");
+                  }}
+                  placeholder="Descreva o comportamento ou situação observada durante a aula..."
+                  className="w-full rounded-input border-(length:--borda-input) border-divisor bg-superficie px-3 py-2.5 text-corpo text-texto outline-none focus:border-secundaria focus:ring-4 focus:ring-azul-suave"
+                />
+                <div className="flex items-center justify-between text-corpo-sm text-texto-secundario">
+                  <span>Mínimo de 5 caracteres</span>
+                  <span>{textoRelato.length}/2000</span>
+                </div>
+              </div>
+
+              {erroRelato && <MensagemErro mensagem={erroRelato} />}
+
+              <div className="flex justify-end gap-2">
+                <Botao
+                  type="button"
+                  variante="contorno"
+                  onClick={fecharModalRelato}
+                  disabled={enviandoRelato}
+                >
+                  Cancelar
+                </Botao>
+                <Botao
+                  type="submit"
+                  disabled={enviandoRelato || textoRelato.trim().length < 5}
+                >
+                  {enviandoRelato ? "Enviando..." : "Enviar relato"}
+                </Botao>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

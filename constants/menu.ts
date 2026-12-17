@@ -47,6 +47,11 @@ export const ITENS_MENU = [
         perfis: todos
     },
     {
+        titulo: "Relatos",
+        rota: ROTAS.relatos,
+        perfis: todos
+    },
+    {
         titulo: "Usuários",
         rota: ROTAS.usuarios,
         perfis: ["ADMIN"] as Perfil[]
