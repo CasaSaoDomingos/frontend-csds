@@ -1,0 +1,57 @@
+"use client";
+
+/** Protege as rotas internas e organiza o menu e a barra superior. */
+import { useEffect, type ReactNode } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { useSessao } from "@/contexts/SessaoContext";
+import { MenuLateral } from "@/components/layout/MenuLateral";
+import { BarraSuperior } from "@/components/layout/BarraSuperior";
+import { ITENS_MENU } from "@/constants/menu";
+
+export function PainelLayoutClient({ children }: { children: ReactNode }) {
+  const { usuario, carregando } = useSessao();
+  const router = useRouter();
+  const rota = usePathname();
+
+  useEffect(() => {
+    if (!carregando && !usuario) {
+      router.replace("/login");
+    }
+  }, [usuario, carregando, router]);
+
+  const item = usuario
+    ? ITENS_MENU.find(
+        (i) => rota === i.rota || rota.startsWith(i.rota + "/"),
+      )
+    : undefined;
+
+  const semPermissao = Boolean(
+    usuario && item && !item.perfis.includes(usuario.role),
+  );
+
+  return (
+    <>
+      {!usuario && <p className="p-4">Carregando sessão...</p>}
+
+      <div
+        className={
+          usuario ? "min-h-screen flex flex-col md:flex-row" : "hidden"
+        }
+        aria-hidden={!usuario}
+      >
+        {usuario && <MenuLateral perfil={usuario.role} />}
+        <div className="flex-1 min-w-0">
+          {usuario && <BarraSuperior />}
+          <main className="p-4">
+            {semPermissao && (
+              <p>Você não tem permissão para ver esta página.</p>
+            )}
+            <div className={semPermissao ? "hidden" : undefined}>
+              {children}
+            </div>
+          </main>
+        </div>
+      </div>
+    </>
+  );
+}
