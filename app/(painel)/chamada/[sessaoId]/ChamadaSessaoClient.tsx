@@ -17,6 +17,7 @@ import { Cartao } from "@/components/ui/Cartao";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { Estrelas } from "@/components/ui/Estrelas";
 import { MensagemErro } from "@/components/ui/MensagemErro";
+import { Modal } from "@/components/ui/Modal";
 
 type ChamadaSessaoClientProps = {
   sessaoId: string;
@@ -149,8 +150,8 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
     if (!criancaRelato) return;
 
     const textoLimpo = textoRelato.trim();
-    if (textoLimpo.length < 5) {
-      setErroRelato("O relato deve ter pelo menos 5 caracteres.");
+    if (textoLimpo.length < 10) {
+      setErroRelato("O relato deve ter pelo menos 10 caracteres.");
       return;
     }
 
@@ -281,7 +282,7 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
             <p className="text-corpo-sm text-texto-secundario">Presentes</p>
             <p className="text-titulo-cartao text-texto">{resumo.presentes}</p>
           </div>
-          <div className="rounded-input bg-vermelho-suave p-3">
+          <div className="rounded-input bg-coral-suave p-3">
             <p className="text-corpo-sm text-texto-secundario">Faltas</p>
             <p className="text-titulo-cartao text-texto">{resumo.faltas}</p>
           </div>
@@ -399,68 +400,63 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
         </div>
       )}
 
-      {criancaRelato && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-input border border-divisor bg-superficie p-6 shadow-lg">
-            <form onSubmit={handleEnviarRelato} className="space-y-4">
-              <div>
-                <h2 className="text-titulo-cartao text-texto">
-                  Relato de comportamento
-                </h2>
-                <p className="mt-1 text-corpo-sm text-texto-secundario">
-                  Aluno(a): <strong>{criancaRelato.nome}</strong>
-                </p>
-              </div>
+      <Modal
+        aberto={Boolean(criancaRelato)}
+        aoFechar={fecharModalRelato}
+        titulo="Relato de comportamento"
+      >
+        <form onSubmit={handleEnviarRelato} className="space-y-4">
+          <p className="text-corpo-sm text-texto-secundario">
+            Aluno(a): <strong>{criancaRelato?.nome}</strong>
+          </p>
 
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor="texto-relato"
-                  className="text-corpo-sm font-medium text-texto"
-                >
-                  Descrição do ocorrido
-                </label>
-                <textarea
-                  id="texto-relato"
-                  rows={4}
-                  minLength={5}
-                  maxLength={2000}
-                  required
-                  value={textoRelato}
-                  onChange={(e) => {
-                    setTextoRelato(e.target.value);
-                    if (erroRelato) setErroRelato("");
-                  }}
-                  placeholder="Descreva o comportamento ou situação observada durante a aula..."
-                  className="w-full rounded-input border-(length:--borda-input) border-divisor bg-superficie px-3 py-2.5 text-corpo text-texto outline-none focus:border-secundaria focus:ring-4 focus:ring-azul-suave"
-                />
-                <div className="flex items-center justify-between text-corpo-sm text-texto-secundario">
-                  <span>Mínimo de 5 caracteres</span>
-                  <span>{textoRelato.length}/2000</span>
-                </div>
-              </div>
-
-              {erroRelato && <MensagemErro mensagem={erroRelato} />}
-
-              <div className="flex justify-end gap-2">
-                <Botao
-                  type="button"
-                  variante="contorno"
-                  onClick={fecharModalRelato}
-                  disabled={enviandoRelato}
-                >
-                  Cancelar
-                </Botao>
-                <Botao
-                  type="submit"
-                  disabled={enviandoRelato || textoRelato.trim().length < 5}
-                >
-                  {enviandoRelato ? "Enviando..." : "Enviar relato"}
-                </Botao>
-              </div>
-            </form>
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="texto-relato"
+              className="text-corpo-sm font-medium text-texto"
+            >
+              Descrição do ocorrido
+            </label>
+            <textarea
+              id="texto-relato"
+              rows={4}
+              minLength={10}
+              maxLength={2000}
+              required
+              value={textoRelato}
+              onChange={(e) => {
+                setTextoRelato(e.target.value);
+                if (erroRelato) setErroRelato("");
+              }}
+              placeholder="Descreva o comportamento ou situação observada durante a aula..."
+              className="w-full rounded-input border-(length:--borda-input) border-divisor bg-superficie px-3 py-2.5 text-corpo text-texto outline-none focus:border-secundaria focus:ring-4 focus:ring-azul-suave"
+            />
+            <div className="flex items-center justify-between text-corpo-sm text-texto-secundario">
+              <span>Mínimo de 10 caracteres</span>
+              <span>{textoRelato.length}/2000</span>
+            </div>
           </div>
-        </div>
-      )}
+
+          {erroRelato && <MensagemErro mensagem={erroRelato} />}
+
+          <div className="flex justify-end gap-2">
+            <Botao
+              type="button"
+              variante="contorno"
+              onClick={fecharModalRelato}
+              disabled={enviandoRelato}
+            >
+              Cancelar
+            </Botao>
+            <Botao
+              type="submit"
+              disabled={enviandoRelato || textoRelato.trim().length < 10}
+            >
+              {enviandoRelato ? "Enviando..." : "Enviar relato"}
+            </Botao>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

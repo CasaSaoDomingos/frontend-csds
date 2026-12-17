@@ -36,24 +36,10 @@ function ConteudoDetalheOficina() {
     );
   }
 
-  const contagem = oficina.matriculasPorStatus;
-  const ativas =
-    contagem?.ATIVA ??
-    contagem?.ativas ??
-    oficina.matriculas?.filter((m) => m.status === "ATIVA").length ??
-    0;
-  const pausadas =
-    contagem?.PAUSADA ??
-    contagem?.pausadas ??
-    oficina.matriculas?.filter((m) => m.status === "PAUSADA").length ??
-    0;
-  const encerradas =
-    contagem?.ENCERRADA ??
-    contagem?.encerradas ??
-    oficina.matriculas?.filter((m) => m.status === "ENCERRADA").length ??
-    0;
-
-  const professores = oficina.professores ?? [];
+  const ativas = oficina.matriculas.ATIVA ?? 0;
+  const pausadas = oficina.matriculas.PAUSADA ?? 0;
+  const encerradas = oficina.matriculas.ENCERRADA ?? 0;
+  const professores = oficina.professores;
 
   return (
     <div className="space-y-6">
@@ -61,12 +47,12 @@ function ConteudoDetalheOficina() {
         <div className="space-y-1">
           <Link
             href="/oficinas"
-            className="text-rotulo font-medium text-primaria hover:underline"
+            className="text-corpo-sm font-medium text-primaria hover:underline"
           >
             ← Voltar para oficinas
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-titulo-pagina font-semibold text-texto-principal">
+            <h1 className="text-titulo-pagina font-semibold text-texto">
               {oficina.nome}
             </h1>
             <Badge variante={oficina.ativa ? "sucesso" : "neutro"}>
@@ -81,7 +67,7 @@ function ConteudoDetalheOficina() {
 
       {oficina.descricao && (
         <Cartao>
-          <h2 className="mb-1 text-titulo-cartao font-semibold text-texto-principal">
+          <h2 className="mb-1 text-titulo-cartao font-semibold text-texto">
             Descrição
           </h2>
           <p className="text-corpo text-texto-secundario">{oficina.descricao}</p>
@@ -95,7 +81,7 @@ function ConteudoDetalheOficina() {
       </section>
 
       <Cartao>
-        <h2 className="mb-3 text-titulo-cartao font-semibold text-texto-principal">
+        <h2 className="mb-3 text-titulo-cartao font-semibold text-texto">
           Professores responsáveis
         </h2>
 
@@ -106,9 +92,9 @@ function ConteudoDetalheOficina() {
             {professores.map((professor) => (
               <li key={professor.id} className="flex items-center justify-between py-3">
                 <div>
-                  <p className="font-medium text-texto-principal">{professor.nome}</p>
+                  <p className="font-medium text-texto">{professor.nome}</p>
                   {professor.email && (
-                    <p className="text-rotulo text-texto-secundario">{professor.email}</p>
+                    <p className="text-corpo-sm text-texto-secundario">{professor.email}</p>
                   )}
                 </div>
               </li>

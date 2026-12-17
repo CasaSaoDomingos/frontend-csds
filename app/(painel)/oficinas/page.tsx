@@ -209,7 +209,7 @@ export default function OficinasPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-titulo-pagina font-semibold text-texto-principal">Oficinas</h1>
+          <h1 className="text-titulo-pagina font-semibold text-texto">Oficinas</h1>
           <p className="text-corpo text-texto-secundario">
             Cadastre oficinas, acompanhe os locais e gerencie a situação das atividades.
           </p>
@@ -281,7 +281,7 @@ export default function OficinasPage() {
           <div className="space-y-1">
             <label
               htmlFor="descricao-oficina"
-              className="block text-rotulo font-medium text-texto-principal"
+              className="block text-corpo-sm font-medium text-texto"
             >
               Descrição
             </label>
@@ -292,7 +292,7 @@ export default function OficinasPage() {
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Objetivos e detalhes da oficina"
-              className="w-full rounded-campo border border-borda bg-superficie px-3 py-2 text-corpo text-texto-principal outline-none focus:border-primaria"
+              className="w-full rounded-input border border-divisor bg-superficie px-3 py-2 text-corpo text-texto outline-none focus:border-primaria"
             />
           </div>
 
@@ -320,7 +320,7 @@ export default function OficinasPage() {
         <div className="space-y-4">
           {erroDesativar && <MensagemErro mensagem={erroDesativar} />}
 
-          <p className="text-corpo text-texto-principal">
+          <p className="text-corpo text-texto">
             Tem certeza que deseja desativar a oficina{" "}
             <strong>{oficinaParaDesativar?.nome}</strong>?
           </p>
