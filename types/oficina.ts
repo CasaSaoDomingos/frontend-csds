@@ -13,22 +13,12 @@ export type ProfessorOficina = {
   email?: string;
 };
 
-export type ContagemMatriculasOficina = {
-  ATIVA?: number;
-  PAUSADA?: number;
-  ENCERRADA?: number;
-  ativas?: number;
-  pausadas?: number;
-  encerradas?: number;
-};
+/** Quantidade de matrículas por status. Status sem matrícula não vem na resposta. */
+export type ContagemMatriculasOficina = Partial<Record<"ATIVA" | "PAUSADA" | "ENCERRADA", number>>;
 
 export type OficinaDetalhe = Oficina & {
-  professores?: ProfessorOficina[];
-  matriculasPorStatus?: ContagemMatriculasOficina;
-  matriculas?: { status: "ATIVA" | "PAUSADA" | "ENCERRADA" }[];
-  _count?: {
-    matriculas?: number;
-  };
+  professores: ProfessorOficina[];
+  matriculas: ContagemMatriculasOficina;
 };
 
 export type NovaOficina = {
