@@ -127,3 +127,7 @@ Algumas dicas:
 ## Cores e estilos
 
 Use sempre as variáveis do `app/globals.css`. Não coloque cor, fonte ou tamanho fixo no código. Tem um cartão no Trello (lista UTILS) explicando como usar.
+
+## Ícones
+
+Os ícones do sistema são do [Lucide](https://lucide.dev), pelo pacote `lucide-react`, que já está instalado. **Não use outra biblioteca de ícones** nem cole SVG copiado de sites. As regras e exemplos estão em [`components/ui/README.md`](components/ui/README.md#ícones).
