@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/Input";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
+import { EditarMeta } from "./EditarMeta";
 
 type SituacaoFinal = Exclude<SituacaoMeta, "EM_ANDAMENTO">;
 
@@ -38,6 +39,7 @@ export function BlocoMetas({ criancaId }: { criancaId: string }) {
   const [novaAberta, setNovaAberta] = useState(false);
   const [tipo, setTipo] = useState<TipoMeta>("PESO");
   const [paraEncerrar, setParaEncerrar] = useState<MetaNutricional | null>(null);
+  const [paraEditar, setParaEditar] = useState<MetaNutricional | null>(null);
   const [falha, setFalha] = useState("");
   const [ocupado, setOcupado] = useState(false);
 
@@ -114,7 +116,10 @@ export function BlocoMetas({ criancaId }: { criancaId: string }) {
                     {meta.situacao === "EM_ANDAMENTO" && meta.alvoAlcancado && <Badge variante="sucesso">Alvo alcançado</Badge>}
                   </div>
                   {meta.situacao === "EM_ANDAMENTO" && (
-                    <div className="print:hidden">
+                    <div className="flex gap-2 print:hidden">
+                      <Botao variante="contorno" tamanho="pequeno" onClick={() => setParaEditar(meta)}>
+                        Editar
+                      </Botao>
                       <Botao variante="contorno" tamanho="pequeno" onClick={() => { setFalha(""); setParaEncerrar(meta); }}>
                         Encerrar
                       </Botao>
@@ -183,6 +188,18 @@ export function BlocoMetas({ criancaId }: { criancaId: string }) {
           </div>
         </form>
       </Modal>
+
+      {paraEditar && (
+        <EditarMeta
+          key={paraEditar.id}
+          meta={paraEditar}
+          aoFechar={() => setParaEditar(null)}
+          aoSalvar={() => {
+            setParaEditar(null);
+            recarregar();
+          }}
+        />
+      )}
 
       <Modal aberto={paraEncerrar !== null} aoFechar={() => setParaEncerrar(null)} titulo="Encerrar meta">
         <form onSubmit={encerrar} className="grid gap-4">

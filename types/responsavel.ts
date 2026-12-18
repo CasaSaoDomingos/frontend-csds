@@ -7,6 +7,24 @@ export type Responsavel = {
   endereco?: string | null;
 };
 
+/** Responsável com as crianças vinculadas a ele (GET /responsaveis/:id). */
+export type ResponsavelDetalhe = Responsavel & {
+  criancas: {
+    id: string;
+    parentesco: string;
+    principal: boolean;
+    crianca: { id: string; nome: string; ativo: boolean };
+  }[];
+};
+
+/** Dados do próprio responsável que a coordenação pode corrigir. Texto vazio apaga o e-mail ou o endereço. */
+export type DadosResponsavel = {
+  nome?: string;
+  celular?: string;
+  email?: string;
+  endereco?: string;
+};
+
 export type Parentesco =
   | "MAE"
   | "PAI"

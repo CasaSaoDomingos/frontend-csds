@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { ARQUIVO_EMBLEMA } from "@/components/layout/Logo";
 import { SwrProvider } from "@/components/providers/SwrProvider";
 import { SessaoProvider } from "@/contexts/SessaoContext";
 import "./globals.css";
@@ -13,6 +14,8 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Casa São Domingos Sávio",
   description: "Educação, fé e oportunidades para um futuro melhor.",
+  // O emblema da Casa aparece na aba do navegador em todas as páginas.
+  icons: { icon: { url: ARQUIVO_EMBLEMA, type: "image/png" } },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

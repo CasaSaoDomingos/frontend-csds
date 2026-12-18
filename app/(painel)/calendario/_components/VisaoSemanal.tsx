@@ -13,6 +13,8 @@ import { MensagemErro } from "@/components/ui/MensagemErro";
 import { Select, type OpcaoSelect } from "@/components/ui/Select";
 import { CartaoAula } from "./CartaoAula";
 import { ModalCancelarAula } from "./ModalCancelarAula";
+import { ModalEditarAula } from "./ModalEditarAula";
+import { ModalExcluirAula } from "./ModalExcluirAula";
 import { ModalRemarcarAula } from "./ModalRemarcarAula";
 
 export type FiltrosSemana = { turmaId: string; oficinaId: string };
@@ -27,7 +29,7 @@ type VisaoSemanalProps = {
   opcoesOficinas: OpcaoSelect[];
   professores: ProfessorResumo[];
   podeEditar: boolean;
-  /** Chamado depois de remarcar, cancelar ou trocar o professor. */
+  /** Chamado depois de editar, remarcar, cancelar, excluir ou trocar o professor. */
   aoAlterar: () => void;
 };
 
@@ -45,6 +47,8 @@ export function VisaoSemanal({
 }: VisaoSemanalProps) {
   const [paraRemarcar, setParaRemarcar] = useState<SessaoAula | null>(null);
   const [paraCancelar, setParaCancelar] = useState<SessaoAula | null>(null);
+  const [paraEditar, setParaEditar] = useState<SessaoAula | null>(null);
+  const [paraExcluir, setParaExcluir] = useState<SessaoAula | null>(null);
 
   const dias = Array.from({ length: 7 }, (_, indice) => adicionarDias(domingoSemana, indice));
   const dataDe = paraIsoLocal(dias[0]);
@@ -125,8 +129,10 @@ export function VisaoSemanal({
                         aula={aula}
                         podeEditar={podeEditar}
                         professores={professores}
+                        aoEditar={() => setParaEditar(aula)}
                         aoRemarcar={() => setParaRemarcar(aula)}
                         aoCancelar={() => setParaCancelar(aula)}
+                        aoExcluir={() => setParaExcluir(aula)}
                         aoAlterar={aoAlterar}
                       />
                     ))}
@@ -145,6 +151,32 @@ export function VisaoSemanal({
           aoSalvar={() => {
             setParaRemarcar(null);
             aoAlterar();
+          }}
+        />
+      )}
+      {paraEditar && (
+        <ModalEditarAula
+          sessao={paraEditar}
+          opcoesOficinas={opcoesOficinas}
+          opcoesTurmas={opcoesTurmas}
+          aoFechar={() => setParaEditar(null)}
+          aoSalvar={() => {
+            setParaEditar(null);
+            aoAlterar();
+          }}
+        />
+      )}
+      {paraExcluir && (
+        <ModalExcluirAula
+          sessao={paraExcluir}
+          aoFechar={() => setParaExcluir(null)}
+          aoExcluir={() => {
+            setParaExcluir(null);
+            aoAlterar();
+          }}
+          aoCancelar={() => {
+            setParaCancelar(paraExcluir);
+            setParaExcluir(null);
           }}
         />
       )}

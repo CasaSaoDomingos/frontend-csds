@@ -45,7 +45,8 @@ export function PainelLayoutClient({ children }: { children: ReactNode }) {
         aria-hidden={!usuario}
       >
         {usuario && (
-          <div className="print:hidden">
+          // Na tela larga, o menu acompanha a rolagem e ocupa a altura toda da janela.
+          <div className="print:hidden md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 lg:w-64 xl:w-66">
             <MenuLateral perfil={usuario.role} />
           </div>
         )}
@@ -55,7 +56,7 @@ export function PainelLayoutClient({ children }: { children: ReactNode }) {
               <BarraSuperior />
             </div>
           )}
-          <main className="p-4 print:p-0">
+          <main className="p-4 sm:p-6 lg:p-8 print:p-0">
             {/* Sem permissão, a tela nem é montada: não busca dados nem os deixa escondidos na página. */}
             {semPermissao ? (
               <p role="alert">Você não tem permissão para ver esta página.</p>

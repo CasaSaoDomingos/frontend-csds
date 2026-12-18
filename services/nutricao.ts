@@ -3,6 +3,7 @@ import type { Paginado } from "@/types/api";
 import type {
   AlertaNutricional,
   DadosPlano,
+  EdicaoMeta,
   Medicao,
   MetaNutricional,
   NovaMedicao,
@@ -98,6 +99,15 @@ export async function criarMeta(meta: NovaMeta) {
   const resposta = await api<{ meta: MetaNutricional }>("/nutricao/metas", {
     method: "POST",
     body: meta,
+  });
+  return resposta.meta;
+}
+
+/** Ajusta valor-alvo, prazo ou observação. Só metas em andamento (as encerradas dão 409). */
+export async function atualizarMeta(id: string, dados: EdicaoMeta) {
+  const resposta = await api<{ meta: MetaNutricional }>(`/nutricao/metas/${id}`, {
+    method: "PUT",
+    body: dados,
   });
   return resposta.meta;
 }

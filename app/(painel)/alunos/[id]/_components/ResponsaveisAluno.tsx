@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, UserPen } from "lucide-react";
 import { OPCOES_PARENTESCO, ROTULO_PARENTESCO } from "@/constants/responsaveis";
 import { formatarTelefone } from "@/lib/telefone";
 import {
@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/Input";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
+import { EditarDadosResponsavel } from "./EditarDadosResponsavel";
 
 type ResponsaveisAlunoProps = {
   criancaId: string;
@@ -41,6 +42,7 @@ export function ResponsaveisAluno({ criancaId, vinculos, podeEditar, aoAlterar }
   const [modo, setModo] = useState<"fechado" | "vincular" | "editar">("fechado");
   const [editando, setEditando] = useState<VinculoResponsavel | null>(null);
   const [removendo, setRemovendo] = useState<VinculoResponsavel | null>(null);
+  const [editandoDados, setEditandoDados] = useState<VinculoResponsavel | null>(null);
 
   // Formulário de vínculo
   const [busca, setBusca] = useState("");
@@ -221,15 +223,26 @@ export function ResponsaveisAluno({ criancaId, vinculos, podeEditar, aoAlterar }
               {vinc.responsavel.email && (
                 <p className="text-corpo-sm text-texto-secundario">E-mail: {vinc.responsavel.email}</p>
               )}
+              {vinc.responsavel.endereco && (
+                <p className="text-corpo-sm text-texto-secundario">Endereço: {vinc.responsavel.endereco}</p>
+              )}
               {podeEditar && (
                 <div className="flex flex-wrap gap-2 pt-1">
+                  <Botao
+                    variante="fantasma"
+                    tamanho="pequeno"
+                    icone={<UserPen size={16} aria-hidden />}
+                    onClick={() => setEditandoDados(vinc)}
+                  >
+                    Editar dados
+                  </Botao>
                   <Botao
                     variante="fantasma"
                     tamanho="pequeno"
                     icone={<Pencil size={16} aria-hidden />}
                     onClick={() => abrirEditar(vinc)}
                   >
-                    Editar
+                    Editar vínculo
                   </Botao>
                   <Botao
                     variante="fantasma"
@@ -341,6 +354,19 @@ export function ResponsaveisAluno({ criancaId, vinculos, podeEditar, aoAlterar }
           </div>
         </form>
       </Modal>
+
+      {editandoDados && (
+        <EditarDadosResponsavel
+          key={editandoDados.responsavel.id}
+          responsavel={editandoDados.responsavel}
+          criancaId={criancaId}
+          aoFechar={() => setEditandoDados(null)}
+          aoSalvar={() => {
+            setEditandoDados(null);
+            aoAlterar();
+          }}
+        />
+      )}
 
       <Modal aberto={removendo !== null} aoFechar={() => setRemovendo(null)} titulo="Desvincular responsável">
         <div className="flex flex-col gap-4">

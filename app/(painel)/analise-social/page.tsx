@@ -12,6 +12,7 @@ import { Botao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
 import { Cartao } from "@/components/ui/Cartao";
 import { CartaoMetrica } from "@/components/ui/CartaoMetrica";
+import { GradeDeCartoes } from "@/components/ui/GradeDeCartoes";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { GraficoBarras } from "@/components/ui/GraficoBarras";
 import { MensagemErro } from "@/components/ui/MensagemErro";
@@ -99,7 +100,8 @@ export default function AnaliseSocialPage() {
         {carregando && <p className="mt-2 text-corpo-sm text-texto-secundario">Atualizando...</p>}
       </Cartao>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* 6 cartões: até 3 por linha, para formar 2 linhas iguais. */}
+      <GradeDeCartoes maximo={3} rotulo="Resumo dos alunos">
         <CartaoMetrica titulo="Total de alunos" valor={cards.totalAlunos} icone={<Users size={20} aria-hidden />} />
         <CartaoMetrica
           titulo="Bolsa Família"
@@ -135,30 +137,30 @@ export default function AnaliseSocialPage() {
             tendencia: freq.abaixoDoLimite > 0 ? "queda" : "neutra",
           }}
         />
-      </div>
+      </GradeDeCartoes>
 
       <h2 className="text-titulo-cartao text-texto">Perfil dos alunos</h2>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         <Bloco titulo="Idade" itens={perfilAlunos.idade} />
         <Bloco titulo="Gênero" itens={perfilAlunos.genero} cor="grafico-2" />
         <Bloco titulo="Raça/cor" itens={perfilAlunos.racaCor} />
       </div>
 
       <h2 className="text-titulo-cartao text-texto">Perfil das famílias</h2>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         <Bloco titulo="Escolaridade dos pais" itens={perfilFamilias.escolaridadePais} cor="grafico-2" />
         <Bloco titulo="Profissões mais comuns" itens={perfilFamilias.profissoes} />
         <Bloco titulo="Tamanho das famílias" itens={perfilFamilias.tamanhoFamilias} cor="grafico-2" />
       </div>
 
       <h2 className="text-titulo-cartao text-texto">Origem</h2>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         <Bloco titulo="Alunos por bairro" itens={origem.porBairro} />
         <Bloco titulo="Escolas de origem" itens={origem.escolas} cor="grafico-2" />
       </div>
 
       <h2 className="text-titulo-cartao text-texto">Saúde</h2>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         <Cartao titulo="Condições de saúde" className="break-inside-avoid">
           <p className="mb-4 text-corpo-sm text-texto-secundario">
             Com alguma condição: {saude.comAlgumaCondicao.quantidade} ({pct(saude.comAlgumaCondicao.percentual)})
