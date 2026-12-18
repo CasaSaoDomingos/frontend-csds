@@ -87,3 +87,12 @@ export type NovaMeta = {
   prazo: string;
   observacao?: string | null;
 };
+
+/** O que dá para ajustar numa meta em andamento. O tipo e o valor inicial não mudam. */
+export type EdicaoMeta = {
+  valorAlvo?: number;
+  /** "AAAA-MM-DD". */
+  prazo?: string;
+  /** Texto vazio apaga a observação. */
+  observacao?: string;
+};
