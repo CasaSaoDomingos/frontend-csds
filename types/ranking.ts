@@ -1,0 +1,51 @@
+/** Tipos do ranking de comportamento e dos fechamentos oficiais. */
+
+export type TipoRanking = "mensal" | "anual";
+
+export type ItemRanking = {
+  /** Empate divide a posição: use sempre este campo, nunca o número da linha. */
+  posicao: number;
+  criancaId: string;
+  nome: string;
+  media: number;
+  avaliacoes: number;
+  /** % de presença no período. Null sem chamadas. No fechamento, pode não vir. */
+  taxaPresenca?: number | null;
+};
+
+export type RankingTurma = {
+  turmaId: string;
+  turma: string;
+  ranking: ItemRanking[];
+};
+
+export type Ranking = {
+  tipo: TipoRanking;
+  ano: number;
+  mes: number | null;
+  /** true enquanto o período não terminou: o resultado ainda pode mudar. */
+  parcial: boolean;
+  limite: number;
+  minimoAvaliacoes: number;
+  turmas: RankingTurma[];
+};
+
+export type FechamentoResumo = {
+  id: string;
+  tipo: TipoRanking;
+  ano: number;
+  mes: number | null;
+  minimoAvaliacoes: number;
+  criadoEm: string;
+  criadoPor: string | null;
+  /** false quando o fechamento foi reaberto. */
+  ativo: boolean;
+  reabertoEm: string | null;
+  totalColocados: number;
+};
+
+export type Fechamento = Omit<FechamentoResumo, "totalColocados"> & {
+  reabertoPor: string | null;
+  motivoReabertura: string | null;
+  turmas: RankingTurma[];
+};
