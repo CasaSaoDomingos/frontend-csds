@@ -46,6 +46,15 @@ export const FORMAS_DE_AJUDAR: ItemInformativo[] = [
   { titulo: "Divulgue", descricao: "Conte sobre a Casa para quem também pode ajudar.", Icone: Share2 },
 ];
 
+/** Contato público da Casa, mostrado no rodapé do site (não está no Figma). */
+export const CONTATO = {
+  endereco: "Comunidade Porteira de Pedra, distrito de Santa Terezinha, Campina Grande – PB, Brasil.",
+  telefone: "(83) 98823-5165",
+  /** Mesmo número, com o código do país, para os links de ligação e de WhatsApp. */
+  telefoneInternacional: "5583988235165",
+  cnpj: "48.200.461/0001-34",
+} as const;
+
 /** Âncoras das seções, usadas no cabeçalho e no rodapé. */
 export const LINKS_SITE = [
   { rotulo: "Quem somos", href: "/#quem-somos" },
