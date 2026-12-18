@@ -16,6 +16,7 @@ import { Botao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
 import { Cartao } from "@/components/ui/Cartao";
 import { CartaoMetrica } from "@/components/ui/CartaoMetrica";
+import { GradeDeCartoes } from "@/components/ui/GradeDeCartoes";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { GraficoBarras } from "@/components/ui/GraficoBarras";
 import { MensagemErro } from "@/components/ui/MensagemErro";
@@ -82,7 +83,7 @@ export default function EvolucaoAlunoClient() {
         <EstadoVazio mensagem="Este aluno ainda não tem medições." />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <GradeDeCartoes rotulo="Medidas atuais">
             <CartaoMetrica
               titulo="Peso atual"
               valor={`${formatarNumero(ultima.pesoKg, 2)} kg`}
@@ -107,9 +108,9 @@ export default function EvolucaoAlunoClient() {
               cor="coral"
               variacao={{ texto: `desde ${formatarData(primeira.data)}`, tendencia: "neutra" }}
             />
-          </div>
+          </GradeDeCartoes>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
             <Cartao titulo="Evolução do peso" className="break-inside-avoid">
               <GraficoBarras
                 itens={medicoes.map((m) => ({

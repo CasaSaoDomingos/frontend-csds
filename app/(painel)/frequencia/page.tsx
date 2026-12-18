@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { FileDown } from "lucide-react";
+import { CircleCheck, CircleX, FileDown, Percent, TriangleAlert } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { formatarData } from "@/lib/datas";
 import { formatarNumero } from "@/lib/numeros";
@@ -17,6 +17,7 @@ import { Botao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
 import { Cartao } from "@/components/ui/Cartao";
 import { CartaoMetrica } from "@/components/ui/CartaoMetrica";
+import { GradeDeCartoes } from "@/components/ui/GradeDeCartoes";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { Input } from "@/components/ui/Input";
 import { MensagemErro } from "@/components/ui/MensagemErro";
@@ -201,19 +202,33 @@ export default function PaginaFrequencia() {
         <MensagemErro mensagem={erro} />
       ) : !dados ? null : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <CartaoMetrica titulo="Frequência geral" valor={taxaTexto(dados.totais.taxaPresenca)} />
-            <CartaoMetrica titulo="Presenças" valor={String(dados.totais.presentes)} />
+          <GradeDeCartoes rotulo="Totais do período">
+            <CartaoMetrica
+              titulo="Frequência geral"
+              valor={taxaTexto(dados.totais.taxaPresenca)}
+              cor="verde"
+              icone={<Percent size={20} aria-hidden />}
+            />
+            <CartaoMetrica
+              titulo="Presenças"
+              valor={String(dados.totais.presentes)}
+              cor="verde"
+              icone={<CircleCheck size={20} aria-hidden />}
+            />
             <CartaoMetrica
               titulo="Faltas"
               valor={String(dados.totais.faltas)}
+              cor="coral"
+              icone={<CircleX size={20} aria-hidden />}
               variacao={{ texto: justificadas(dados.totais.faltasJustificadas), tendencia: "neutra" }}
             />
             <CartaoMetrica
               titulo={dados.agrupadoPor === "crianca" ? "Crianças abaixo do mínimo" : "Grupos abaixo do mínimo"}
               valor={String(linhas.filter(abaixo).length)}
+              cor="ambar"
+              icone={<TriangleAlert size={20} aria-hidden />}
             />
-          </div>
+          </GradeDeCartoes>
 
           <Cartao titulo={`Detalhe ${OPCOES_AGRUPAR.find((o) => o.valor === dados.agrupadoPor)?.rotulo.toLowerCase()}`}>
             {linhas.length === 0 ? (
