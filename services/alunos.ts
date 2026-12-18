@@ -92,3 +92,11 @@ export const transferirAluno = (id: string, body: TransferirTurmaInput) =>
     method: "POST",
     body,
   });
+
+/** Desliga a criança do projeto: ela fica inativa (o histórico é mantido). */
+export const desativarAluno = (id: string) =>
+  api<{ message: string }>(`/criancas/${id}`, { method: "DELETE" });
+
+/** Traz de volta uma criança desligada. */
+export const reativarAluno = (id: string) =>
+  api<{ crianca: AlunoDetalhe }>(`/criancas/${id}`, { method: "PUT", body: { ativo: true } });
