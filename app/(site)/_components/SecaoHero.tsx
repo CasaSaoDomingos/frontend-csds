@@ -6,7 +6,7 @@ export function SecaoHero() {
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2 lg:py-24">
         <div>
           <p className="text-corpo-sm font-bold uppercase tracking-wide text-verde-vitalidade">{INSTITUICAO.nome}</p>
-          <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl">{INSTITUICAO.chamada}</h1>
+          <h1 className="mt-4 text-kpi font-extrabold">{INSTITUICAO.chamada}</h1>
           <p className="mt-6 max-w-xl text-corpo leading-7">{INSTITUICAO.descricao}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#oficinas" className="rounded-botao bg-primaria px-6 py-3 font-bold text-superficie hover:bg-primaria-hover">Conheça as oficinas</a>

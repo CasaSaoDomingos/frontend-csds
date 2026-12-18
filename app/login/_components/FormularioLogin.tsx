@@ -38,6 +38,9 @@ export function FormularioLogin() {
       <p className="text-corpo-sm text-texto-secundario">Use o e-mail e a senha cadastrados pela coordenação.</p>
       <Input label="E-mail" name="email" type="email" autoComplete="username" required />
       <Input label="Senha" name="senha" type="password" autoComplete="current-password" required />
+      <Link href="/esqueci-senha" className="justify-self-end text-corpo-sm font-bold text-secundaria hover:underline">
+        Esqueci minha senha
+      </Link>
       {erro && <MensagemErro mensagem={erro} />}
       <Botao type="submit" disabled={enviando}>{enviando ? "Entrando..." : "Entrar"}</Botao>
       <p className="text-corpo-sm text-texto-secundario">Acesso restrito à equipe. Dados protegidos conforme a LGPD.</p>

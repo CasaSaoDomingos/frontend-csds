@@ -1,8 +1,8 @@
 import { Suspense, type ReactNode } from "react";
-import { NumerosLogin } from "./NumerosLogin";
+import { NumerosLogin } from "@/components/layout/NumerosLogin";
 import { INSTITUICAO } from "@/constants/institucional";
 
-/** Painel institucional à esquerda apenas em telas grandes. */
+/** Login, "esqueci minha senha" e "redefinir senha": painel institucional à esquerda (só em telas grandes) e o formulário à direita. */
 export function LoginDuasColunas({ children }: { children: ReactNode }) {
   return (
     <main className="grid min-h-screen lg:grid-cols-2">

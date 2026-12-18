@@ -1,4 +1,4 @@
-import { LoginDuasColunas } from "./_components/PainelInstitucional";
+import { LoginDuasColunas } from "@/components/layout/LoginDuasColunas";
 import { FormularioLogin } from "./_components/FormularioLogin";
 
 /** Página de login: composição visual, sem mudar as regras da sessão. */
