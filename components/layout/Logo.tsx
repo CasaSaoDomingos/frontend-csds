@@ -6,10 +6,13 @@ export const ARQUIVO_EMBLEMA = "/emblema-casa-sao-domingos-savio.png";
 
 /**
  * Só o emblema, sem o nome. É decorativo (alt vazio) porque o nome da Casa aparece sempre
- * ao lado em texto. O tamanho na tela vem da classe (size-10, size-12...).
+ * ao lado em texto. O tamanho na tela vem da classe (size-10, size-12...); `tamanho` é a
+ * largura pedida da imagem, em px, e deve acompanhar a classe para o emblema não ficar borrado.
  */
-export function Emblema({ className = "size-12" }: { className?: string }) {
-  return <Image src={ARQUIVO_EMBLEMA} alt="" width={48} height={48} className={`shrink-0 ${className}`} preload />;
+export function Emblema({ className = "size-12", tamanho = 48 }: { className?: string; tamanho?: number }) {
+  return (
+    <Image src={ARQUIVO_EMBLEMA} alt="" width={tamanho} height={tamanho} className={`shrink-0 ${className}`} preload />
+  );
 }
 
 type LogoProps = {

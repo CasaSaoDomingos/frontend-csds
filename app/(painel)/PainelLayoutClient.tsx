@@ -7,6 +7,7 @@ import { SWRConfig } from "swr";
 import { useSessao } from "@/contexts/SessaoContext";
 import { MenuLateral } from "@/components/layout/MenuLateral";
 import { BarraSuperior } from "@/components/layout/BarraSuperior";
+import { TelaCarregamento } from "@/components/layout/TelaCarregamento";
 import { ITENS_MENU } from "@/constants/menu";
 
 // Cache próprio do painel: some ao sair e começa vazio no próximo login, para que
@@ -36,7 +37,8 @@ export function PainelLayoutClient({ children }: { children: ReactNode }) {
 
   return (
     <>
-      {!usuario && <p className="p-4">Carregando sessão...</p>}
+      {/* Conferindo a sessão, ou já sem ela (saiu, venceu ou nem entrou) e a caminho do login. */}
+      {!usuario && <TelaCarregamento mensagem={carregando ? "Carregando o sistema..." : "Indo para o login..."} />}
 
       <div
         className={
