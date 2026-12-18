@@ -1,30 +1,42 @@
-import Image from "next/image";
-import { INSTITUICAO } from "@/constants/institucional";
+import Link from "next/link";
+import { INSTITUICAO, LINKS_SITE } from "@/constants/institucional";
+import { Logo } from "@/components/layout/Logo";
+import { Sobretitulo } from "@/components/ui/Sobretitulo";
+
+const link = "text-corpo-sm text-superficie hover:underline";
 
 export function Rodape() {
   return (
-    <footer className="bg-azul-institucional text-superficie">
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-3">
-        <div>
-          <div className="inline-block rounded-cartao bg-superficie p-3">
-            <Image src="/logo-casa-sao-domingos-savio.png" alt="Logo da Casa São Domingos Sávio" width={160} height={110} className="h-auto w-40 object-contain" />
+    <footer className="bg-azul-institucional px-6 pt-16 pb-10 lg:px-20">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8">
+        <div className="flex flex-col justify-between gap-10 md:flex-row">
+          <div className="flex flex-col gap-4">
+            <Logo fundo="escuro" />
+            <p className="max-w-90 text-corpo-sm text-superficie/70">{INSTITUICAO.rodape}</p>
           </div>
-          <p className="mt-4 text-corpo-sm">{INSTITUICAO.chamada}</p>
+          <div className="flex gap-16">
+            <nav aria-label="Navegação do rodapé" className="flex flex-col gap-3">
+              <Sobretitulo className="text-superficie/50">Navegação</Sobretitulo>
+              {LINKS_SITE.map((item) => (
+                <a key={item.href} href={item.href} className={link}>
+                  {item.rotulo}
+                </a>
+              ))}
+            </nav>
+            <div className="flex flex-col gap-3">
+              <Sobretitulo className="text-superficie/50">Equipe</Sobretitulo>
+              <Link href="/login" className={link}>
+                Entrar no sistema
+              </Link>
+            </div>
+          </div>
         </div>
-        <div>
-          <h2 className="text-titulo-cartao">Contato</h2>
-          <address className="mt-4 not-italic text-corpo-sm leading-7">
-            <p>{INSTITUICAO.endereco}</p>
-            <a className="underline-offset-4 hover:underline" href={INSTITUICAO.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp: {INSTITUICAO.telefone}</a>
-            <p>CNPJ: {INSTITUICAO.cnpj}</p>
-          </address>
-        </div>
-        <div>
-          <h2 className="text-titulo-cartao">Redes sociais</h2>
-          <a className="mt-4 inline-block rounded-botao border border-superficie px-5 py-3 text-corpo-sm hover:bg-azul-sereno" href={INSTITUICAO.instagram} target="_blank" rel="noopener noreferrer">Instagram da Casa</a>
+        <hr className="border-superficie/15" />
+        <div className="flex flex-col justify-between gap-2 text-corpo-sm text-superficie/50 sm:flex-row">
+          <p>© 2026 Casa São Domingos Sávio</p>
+          <p>Dados de crianças tratados conforme a LGPD</p>
         </div>
       </div>
-      <div className="border-t border-superficie/20 px-6 py-5 text-center text-corpo-sm">© 2026 Casa São Domingos Sávio</div>
     </footer>
   );
 }

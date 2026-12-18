@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { pedirRecuperacaoSenha } from "@/services/auth";
-import { Botao } from "@/components/ui/Botao";
+import { Botao, classesBotao } from "@/components/ui/Botao";
 import { Input } from "@/components/ui/Input";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 
@@ -27,7 +27,7 @@ export function FormularioEsqueciSenha() {
   }
 
   return (
-    <form onSubmit={enviar} className="grid w-full max-w-md gap-4 rounded-cartao bg-superficie p-8 shadow-suave">
+    <form onSubmit={enviar} className="flex w-full max-w-110 flex-col gap-6 rounded-cartao bg-superficie p-10 shadow-suave">
       <h2 className="text-titulo-pagina text-texto">Esqueci minha senha</h2>
       {aviso ? (
         <p role="status" className="text-corpo text-texto">
@@ -45,7 +45,7 @@ export function FormularioEsqueciSenha() {
           </Botao>
         </>
       )}
-      <Link href="/login" className="text-corpo-sm font-bold text-secundaria hover:underline">
+      <Link href="/login" className={classesBotao("fantasma", "pequeno")}>
         Voltar para o login
       </Link>
     </form>
