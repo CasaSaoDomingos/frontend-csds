@@ -70,12 +70,17 @@ export function atualizarStatusMatricula(
 export async function listarAlunosAtivosParaMatricula(): Promise<
   OpcaoAlunoMatricula[]
 > {
-  const resposta = await api<
-    OpcaoAlunoMatricula[] | RespostaPaginadaBruta<OpcaoAlunoMatricula>
-  >("/criancas?ativo=true&limit=200");
-
-  if (Array.isArray(resposta)) return resposta;
-  return Array.isArray(resposta.data) ? resposta.data : [];
+  // A API devolve no máximo 100 por página: busca até a última.
+  const alunos: OpcaoAlunoMatricula[] = [];
+  for (let pagina = 1; ; pagina++) {
+    const resposta = await api<
+      OpcaoAlunoMatricula[] | RespostaPaginadaBruta<OpcaoAlunoMatricula>
+    >(`/criancas?ativo=true&limit=100&page=${pagina}`);
+    if (Array.isArray(resposta)) return resposta;
+    alunos.push(...(resposta.data ?? []));
+    const totalPaginas = resposta.meta?.totalPages ?? resposta.totalPages ?? 1;
+    if (pagina >= totalPaginas) return alunos;
+  }
 }
 
 export async function listarOficinasAtivasParaMatricula(): Promise<
@@ -83,7 +88,7 @@ export async function listarOficinasAtivasParaMatricula(): Promise<
 > {
   const resposta = await api<
     OpcaoOficinaMatricula[] | RespostaPaginadaBruta<OpcaoOficinaMatricula>
-  >("/oficinas?ativa=true&limit=200");
+  >("/oficinas?ativa=true&limit=100");
 
   const lista = Array.isArray(resposta)
     ? resposta
