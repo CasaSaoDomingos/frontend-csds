@@ -11,7 +11,7 @@ export function SecaoOficinas() {
       titulo="Atividades que despertam talentos"
       descricao="Durante a semana, as crianças participam de oficinas escolhidas com a família e a coordenação."
     >
-      <ul className="grid w-full gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid w-full max-w-7xl items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
         {OFICINAS_SITE.map((oficina) => (
           <CartaoInformativo key={oficina.titulo} {...oficina} />
         ))}
