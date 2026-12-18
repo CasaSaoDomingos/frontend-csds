@@ -94,6 +94,14 @@ export function trocarProfessoresSessao(id: string, professorIds: string[]) {
   return api(`/sessoes/${id}/professores`, { method: "PUT", body: { professorIds } });
 }
 
+/**
+ * Troca os professores do horário (PUT /horarios/:id ignora professorIds).
+ * A API também atualiza as aulas futuras ainda agendadas desse horário.
+ */
+export function trocarProfessoresHorario(id: string, professorIds: string[]) {
+  return api(`/horarios/${id}/professores`, { method: "PUT", body: { professorIds } });
+}
+
 export function desativarHorario(id: string) {
   return api(`/horarios/${id}`, { method: "DELETE" });
 }
