@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { DIAS_SEMANA } from "@/constants/diasSemana";
 import { paraIsoLocal } from "@/lib/datas";
-import { salvarHorario } from "@/services/calendario";
+import { salvarHorario, trocarProfessoresHorario } from "@/services/calendario";
 import type { HorarioAula, ProfessorResumo } from "@/types/calendario";
 import { Botao } from "@/components/ui/Botao";
 import { Input } from "@/components/ui/Input";
@@ -20,6 +20,11 @@ type ModalHorarioProps = {
   aoFechar: () => void;
   aoSalvar: () => void;
 };
+
+function mesmosProfessores(horario: HorarioAula, professorIds: string[]) {
+  const atuais = horario.professores.map((p) => p.id);
+  return atuais.length === professorIds.length && atuais.every((id) => professorIds.includes(id));
+}
 
 const OPCOES_DIA = DIAS_SEMANA.map((d) => ({ valor: String(d.valor), rotulo: d.nome }));
 
@@ -74,6 +79,10 @@ export function ModalHorario({
         vigenteDe,
         professorIds,
       });
+      // Na edição, os professores mudam por uma rota própria.
+      if (horario && !mesmosProfessores(horario, professorIds)) {
+        await trocarProfessoresHorario(horario.id, professorIds);
+      }
       aoSalvar();
     } catch (err: unknown) {
       setErro(err instanceof Error ? err.message : "Não foi possível salvar o horário.");
