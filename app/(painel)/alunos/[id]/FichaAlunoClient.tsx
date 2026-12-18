@@ -16,6 +16,7 @@ import { HistoricoAluno } from "./HistoricoAluno";
 import { MatricularOficina } from "./_components/MatricularOficina";
 import { TransferirTurma } from "./_components/TransferirTurma";
 import { SituacaoAluno } from "./_components/SituacaoAluno";
+import { ResponsaveisAluno } from "./_components/ResponsaveisAluno";
 
 function formatarData(valor?: string | null) {
   if (!valor) return "—";
@@ -393,44 +394,12 @@ export default function PaginaFichaAluno() {
             </div>
           </Cartao>
 
-          <Cartao titulo="Responsáveis">
-            {aluno.responsaveis.length === 0 ? (
-              <EstadoVazio mensagem="Nenhum responsável vinculado a este aluno." />
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {aluno.responsaveis.map((vinc) => (
-                  <div
-                    key={vinc.id}
-                    className="space-y-2 rounded-input border border-divisor p-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-bold text-texto">{vinc.responsavel.nome}</span>
-                      <div className="flex flex-wrap gap-1.5">
-                        <Badge variante="info">{vinc.parentesco}</Badge>
-                        {vinc.principal && <Badge variante="sucesso">Principal</Badge>}
-                        {vinc.contatoEmergencia && (
-                          <Badge variante="aviso">Emergência</Badge>
-                        )}
-                        <Badge variante={vinc.autorizadoBuscar ? "sucesso" : "perigo"}>
-                          {vinc.autorizadoBuscar ? "Pode buscar" : "Não busca"}
-                        </Badge>
-                      </div>
-                    </div>
-                    {vinc.responsavel.telefone && (
-                      <p className="text-corpo-sm text-texto-secundario">
-                        Telefone: {vinc.responsavel.telefone}
-                      </p>
-                    )}
-                    {vinc.responsavel.email && (
-                      <p className="text-corpo-sm text-texto-secundario">
-                        E-mail: {vinc.responsavel.email}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </Cartao>
+          <ResponsaveisAluno
+            criancaId={id}
+            vinculos={aluno.responsaveis}
+            podeEditar={podeEditar}
+            aoAlterar={recarregarAluno}
+          />
 
           <Cartao titulo="Transferências de turma">
             {!transferencias || transferencias.length === 0 ? (
