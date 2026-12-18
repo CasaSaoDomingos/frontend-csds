@@ -12,6 +12,9 @@ import { criarRelato } from "@/services/relatos";
 import { useSessao } from "@/contexts/SessaoContext";
 import type { JustificativaResumo } from "@/types/justificativa";
 import { JustificativaFalta } from "./_components/JustificativaFalta";
+import { RegistroAulaCrianca } from "./_components/RegistroAulaCrianca";
+import { listarRegistrosAula } from "@/services/registrosAula";
+import type { RegistroAula } from "@/types/registroAula";
 import type { Chamada, Marcacao, StatusPresenca } from "@/types/chamada";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
@@ -47,6 +50,7 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
   const { usuario } = useSessao();
   const ehCoordenacao = usuario?.role === "ADMIN" || usuario?.role === "COORDENADOR";
   const [chamada, setChamada] = useState<Chamada | null>(null);
+  const [registros, setRegistros] = useState<Record<string, RegistroAula>>({});
   const [marcacoes, setMarcacoes] = useState<Record<string, Marcacao>>({});
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -89,6 +93,32 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
       ativo = false;
     };
   }, [sessaoId]);
+
+  // Notas e observações já registradas nesta aula (o professor recebe só as próprias).
+  useEffect(() => {
+    if (!sessaoId) return;
+    let ativo = true;
+    listarRegistrosAula({ sessaoId })
+      .then((resposta) => {
+        if (!ativo) return;
+        setRegistros(Object.fromEntries(resposta.data.map((r) => [r.crianca.id, r])));
+      })
+      .catch(() => {
+        // Sem os registros a chamada continua funcionando; o erro aparece ao tentar salvar.
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [sessaoId]);
+
+  function atualizarRegistro(criancaId: string, registro: RegistroAula | null) {
+    setRegistros((atual) => {
+      const proximo = { ...atual };
+      if (registro) proximo[criancaId] = registro;
+      else delete proximo[criancaId];
+      return proximo;
+    });
+  }
 
   function atualizarJustificativa(presencaId: string, justificativa: JustificativaResumo) {
     setChamada((atual) =>
@@ -349,6 +379,17 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
                           ? "Faltou"
                           : "Pendente"}
                     </p>
+                    {item.status === "PRESENTE" && (
+                      <div className="mt-2">
+                        <RegistroAulaCrianca
+                          sessaoId={sessaoId}
+                          criancaId={item.crianca.id}
+                          nomeCrianca={item.crianca.nome}
+                          registro={registros[item.crianca.id]}
+                          aoAlterar={(r) => atualizarRegistro(item.crianca.id, r)}
+                        />
+                      </div>
+                    )}
                     {/* Só dá para justificar uma falta que já foi salva na chamada. */}
                     {item.status === "FALTOU" && faltou && (
                       <div className="mt-2">

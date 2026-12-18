@@ -17,6 +17,7 @@ import { MatricularOficina } from "./_components/MatricularOficina";
 import { TransferirTurma } from "./_components/TransferirTurma";
 import { SituacaoAluno } from "./_components/SituacaoAluno";
 import { ResponsaveisAluno } from "./_components/ResponsaveisAluno";
+import { RegistrosAulaAluno } from "./_components/RegistrosAulaAluno";
 
 function formatarData(valor?: string | null) {
   if (!valor) return "—";
@@ -400,6 +401,8 @@ export default function PaginaFichaAluno() {
             podeEditar={podeEditar}
             aoAlterar={recarregarAluno}
           />
+
+          <RegistrosAulaAluno criancaId={id} />
 
           <Cartao titulo="Transferências de turma">
             {!transferencias || transferencias.length === 0 ? (
