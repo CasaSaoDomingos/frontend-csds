@@ -5,6 +5,7 @@ import type {
   CriarSessaoAvulsaPayload,
   CriarOuEditarHorarioPayload,
   DiaNaoLetivo,
+  EditarSessaoPayload,
   GerarSessoesPayload,
   HorarioAula,
   OpcaoSimples,
@@ -64,6 +65,19 @@ export function cancelarSessao(id: string, body: CancelarSessaoPayload) {
       body,
     },
   );
+}
+
+/**
+ * Muda a observação, a turma ou a oficina da aula. Trocar turma ou oficina é recusado
+ * quando a aula já tem presença registrada.
+ */
+export function editarSessao(id: string, body: EditarSessaoPayload) {
+  return api<{ message?: string; sessao?: SessaoAula }>(`/sessoes/${id}`, { method: "PUT", body });
+}
+
+/** Apaga uma aula criada por engano. A API recusa (409) se ela já tem lista de chamada. */
+export function excluirSessao(id: string) {
+  return api<{ message?: string }>(`/sessoes/${id}`, { method: "DELETE" });
 }
 
 export async function listarHorarios(): Promise<HorarioAula[]> {

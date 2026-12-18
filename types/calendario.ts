@@ -13,6 +13,7 @@ export type SessaoAula = {
   horaFim: string;
   status: StatusSessao;
   justificativa?: string | null;
+  observacao?: string | null;
   oficina: {
     id: string;
     nome: string;
@@ -89,6 +90,14 @@ export type RemarcarSessaoPayload = {
 
 export type CancelarSessaoPayload = {
   justificativa: string;
+};
+
+/** Edição de uma aula. Data, horário e status não mudam por aqui (remarcar e cancelar). */
+export type EditarSessaoPayload = {
+  /** Texto vazio apaga a observação. */
+  observacao?: string;
+  oficinaId?: string;
+  turmaId?: string;
 };
 
 export type OpcaoSimples = {
