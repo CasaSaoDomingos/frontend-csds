@@ -150,3 +150,17 @@ export type FiltrosAlunos = {
   page?: number;
   limit?: number;
 };
+/** Uma mudança de turma registrada pela coordenação (GET /criancas/:id/transferencias). */
+export type TransferenciaTurma = {
+  id: string;
+  motivo: string | null;
+  createdAt: string;
+  deTurma: { id: string; nome: string } | null;
+  paraTurma: { id: string; nome: string } | null;
+  alteradoPor: { id: string; nome: string } | null;
+};
+
+export type TransferirTurmaInput = {
+  turmaId: string;
+  motivo?: string;
+};
