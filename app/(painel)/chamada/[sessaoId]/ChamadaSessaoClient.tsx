@@ -9,6 +9,9 @@ import {
   salvarChamada,
 } from "@/services/chamada";
 import { criarRelato } from "@/services/relatos";
+import { useSessao } from "@/contexts/SessaoContext";
+import type { JustificativaResumo } from "@/types/justificativa";
+import { JustificativaFalta } from "./_components/JustificativaFalta";
 import type { Chamada, Marcacao, StatusPresenca } from "@/types/chamada";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
@@ -41,6 +44,8 @@ function mapearMarcacoes(dados: Chamada): Record<string, Marcacao> {
 }
 
 export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
+  const { usuario } = useSessao();
+  const ehCoordenacao = usuario?.role === "ADMIN" || usuario?.role === "COORDENADOR";
   const [chamada, setChamada] = useState<Chamada | null>(null);
   const [marcacoes, setMarcacoes] = useState<Record<string, Marcacao>>({});
   const [carregando, setCarregando] = useState(true);
@@ -84,6 +89,17 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
       ativo = false;
     };
   }, [sessaoId]);
+
+  function atualizarJustificativa(presencaId: string, justificativa: JustificativaResumo) {
+    setChamada((atual) =>
+      atual
+        ? {
+            ...atual,
+            presencas: atual.presencas.map((p) => (p.id === presencaId ? { ...p, justificativa } : p)),
+          }
+        : atual,
+    );
+  }
 
   function marcarStatus(criancaId: string, status: StatusPresenca) {
     setAvisoSucesso("");
@@ -333,6 +349,18 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
                           ? "Faltou"
                           : "Pendente"}
                     </p>
+                    {/* Só dá para justificar uma falta que já foi salva na chamada. */}
+                    {item.status === "FALTOU" && faltou && (
+                      <div className="mt-2">
+                        <JustificativaFalta
+                          presencaId={item.id}
+                          nomeCrianca={item.crianca.nome}
+                          justificativa={item.justificativa}
+                          ehCoordenacao={ehCoordenacao}
+                          aoSalvar={(j) => atualizarJustificativa(item.id, j)}
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

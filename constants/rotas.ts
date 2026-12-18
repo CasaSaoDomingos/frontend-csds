@@ -9,6 +9,7 @@ export const ROTAS = {
     calendario: "/calendario",
     chamada: "/chamada",
     relatos: "/relatos",
+    justificativas: "/justificativas",
     usuarios: "/usuarios",
     parametrizacoes: "/parametrizacoes",
     auditoria: "/auditoria",

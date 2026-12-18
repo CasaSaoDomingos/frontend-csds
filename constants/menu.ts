@@ -52,6 +52,11 @@ export const ITENS_MENU = [
         perfis: todos
     },
     {
+        titulo: "Justificativas",
+        rota: ROTAS.justificativas,
+        perfis: gestao
+    },
+    {
         titulo: "Ranking",
         rota: ROTAS.ranking,
         perfis: todos
