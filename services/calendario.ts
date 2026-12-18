@@ -2,6 +2,7 @@ import { api } from "@/services/api";
 import type {
   CancelarSessaoPayload,
   CriarDiaNaoLetivoPayload,
+  CriarSessaoAvulsaPayload,
   CriarOuEditarHorarioPayload,
   DiaNaoLetivo,
   GerarSessoesPayload,
@@ -81,6 +82,16 @@ export function salvarHorario(
       body,
     },
   );
+}
+
+/** Aula avulsa, fora da grade semanal (coordenação e admin). */
+export function criarSessaoAvulsa(body: CriarSessaoAvulsaPayload) {
+  return api("/sessoes", { method: "POST", body });
+}
+
+/** Troca os professores só desta aula (substituição); a grade continua igual. */
+export function trocarProfessoresSessao(id: string, professorIds: string[]) {
+  return api(`/sessoes/${id}/professores`, { method: "PUT", body: { professorIds } });
 }
 
 export function desativarHorario(id: string) {
