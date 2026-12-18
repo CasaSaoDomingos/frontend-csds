@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { criarPlano, editarPlano, encerrarPlano, listarPlanos } from "@/services/nutricao";
 import { formatarData } from "@/lib/datas";
@@ -24,8 +24,9 @@ type Edicao = { modo: "novo" } | { modo: "editar"; plano: PlanoAlimentar };
 
 /** Plano alimentar ativo, histórico e criação ou edição. Criar um novo encerra o ativo. */
 export function BlocoPlano({ criancaId }: { criancaId: string }) {
-  const buscar = useCallback(() => listarPlanos(criancaId), [criancaId]);
-  const { dados, erro, carregando, recarregar } = useConsulta(buscar);
+  const { dados, erro, carregando, recarregar } = useConsulta(["planos-alimentares", criancaId], () =>
+    listarPlanos(criancaId),
+  );
   const [edicao, setEdicao] = useState<Edicao | null>(null);
   const [encerrando, setEncerrando] = useState(false);
   const [falha, setFalha] = useState("");

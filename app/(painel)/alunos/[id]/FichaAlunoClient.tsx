@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSessao } from "@/contexts/SessaoContext";
 import { useConsulta } from "@/hooks/useConsulta";
@@ -69,19 +69,18 @@ export default function PaginaFichaAluno() {
 
   const [aba, setAba] = useState<"ficha" | "historico">("ficha");
 
-  const carregarFicha = useCallback(() => buscarAluno(id), [id]);
-  const carregarMatriculas = useCallback(() => listarMatriculasAluno(id), [id]);
-  const carregarTransferencias = useCallback(() => listarTransferenciasAluno(id), [id]);
-
   const {
     dados: aluno,
     erro: erroAluno,
     carregando: carregandoAluno,
     recarregar: recarregarAluno,
-  } = useConsulta(carregarFicha);
+  } = useConsulta(["aluno", id], () => buscarAluno(id));
   const { dados: transferencias, recarregar: recarregarTransferencias } =
-    useConsulta(carregarTransferencias);
-  const { dados: matriculas, recarregar: recarregarMatriculas } = useConsulta(carregarMatriculas);
+    useConsulta(["transferencias-aluno", id], () => listarTransferenciasAluno(id));
+  const { dados: matriculas, recarregar: recarregarMatriculas } = useConsulta(
+    ["matriculas-aluno", id],
+    () => listarMatriculasAluno(id),
+  );
 
   if (carregandoAluno) return <Carregando />;
   if (erroAluno || !aluno) {

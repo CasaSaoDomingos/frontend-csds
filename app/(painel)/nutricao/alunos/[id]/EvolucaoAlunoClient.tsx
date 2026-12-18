@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback } from "react";
 import { useParams } from "next/navigation";
 import { Activity, FileDown, Ruler, Scale, TrendingUp } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
@@ -34,16 +33,13 @@ const colunas: ColunaTabela<Medicao>[] = [
 
 export default function EvolucaoAlunoClient() {
   const { id } = useParams<{ id: string }>();
-  const carregar = useCallback(
-    () =>
-      Promise.all([
-        buscarAluno(id),
-        listarMedicoes({ criancaId: id, ordem: "asc", limit: 100 }),
-        listarAlertas({ criancaId: id, limit: 100 }),
-      ]),
-    [id],
+  const { dados, erro, carregando } = useConsulta(["evolucao-nutricional", id], () =>
+    Promise.all([
+      buscarAluno(id),
+      listarMedicoes({ criancaId: id, ordem: "asc", limit: 100 }),
+      listarAlertas({ criancaId: id, limit: 100 }),
+    ]),
   );
-  const { dados, erro, carregando } = useConsulta(carregar);
 
   if (carregando) return <Carregando />;
   if (erro || !dados) return <MensagemErro mensagem={erro || "Aluno não encontrado."} />;

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useAtualizarConsultas, useConsulta } from "@/hooks/useConsulta";
 import Link from "next/link";
 import { formatarData } from "@/lib/datas";
 import {
@@ -48,20 +49,32 @@ function rotuloStatus(status: StatusMatricula) {
 }
 
 export default function MatriculasPage() {
-  const [matriculas, setMatriculas] = useState<Matricula[]>([]);
-  const [totalItens, setTotalItens] = useState(0);
-  const [totalPaginas, setTotalPaginas] = useState(1);
   const [paginaAtual, setPaginaAtual] = useState(1);
 
   const [filtroOficinaId, setFiltroOficinaId] = useState("");
   const [filtroStatus, setFiltroStatus] = useState<StatusMatricula | "">("");
 
-  const [alunos, setAlunos] = useState<OpcaoAlunoMatricula[]>([]);
-  const [oficinas, setOficinas] = useState<OpcaoOficinaMatricula[]>([]);
+  const atualizarConsultas = useAtualizarConsultas();
+  const { dados, erro, carregando } = useConsulta(
+    ["matriculas", filtroOficinaId, filtroStatus, paginaAtual],
+    () =>
+      listarMatriculas({
+        oficinaId: filtroOficinaId || undefined,
+        status: filtroStatus || undefined,
+        page: paginaAtual,
+        limit: ITENS_POR_PAGINA,
+      }),
+  );
+  const matriculas: Matricula[] = dados?.data ?? [];
+  const totalItens = dados?.total ?? 0;
+  const totalPaginas = dados?.totalPages ?? 1;
 
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState("");
-  const [recarregarChave, setRecarregarChave] = useState(0);
+  // Erros nas opções aparecem quando a pessoa abre o cadastro sem nada para escolher.
+  const { dados: opcoes } = useConsulta("opcoes-matricula", () =>
+    Promise.all([listarAlunosAtivosParaMatricula(), listarOficinasAtivasParaMatricula()]),
+  );
+  const alunos: OpcaoAlunoMatricula[] = opcoes?.[0] ?? [];
+  const oficinas: OpcaoOficinaMatricula[] = opcoes?.[1] ?? [];
 
   // Modal de nova matrícula
   const [modalNovaAberto, setModalNovaAberto] = useState(false);
@@ -77,60 +90,6 @@ export default function MatriculasPage() {
     null,
   );
   const [erroAcao, setErroAcao] = useState("");
-
-  useEffect(() => {
-    let ativo = true;
-
-    Promise.all([
-      listarAlunosAtivosParaMatricula(),
-      listarOficinasAtivasParaMatricula(),
-    ])
-      .then(([listaAlunos, listaOficinas]) => {
-        if (!ativo) return;
-        setAlunos(listaAlunos);
-        setOficinas(listaOficinas);
-      })
-      .catch(() => {
-        // Erros específicos serão exibidos caso o usuário abra o cadastro sem opções
-      });
-
-    return () => {
-      ativo = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    let ativo = true;
-
-    listarMatriculas({
-      oficinaId: filtroOficinaId || undefined,
-      status: filtroStatus || undefined,
-      page: paginaAtual,
-      limit: ITENS_POR_PAGINA,
-    })
-      .then((resposta) => {
-        if (!ativo) return;
-        setMatriculas(resposta.data);
-        setTotalItens(resposta.total);
-        setTotalPaginas(resposta.totalPages);
-        setErro("");
-      })
-      .catch((err: unknown) => {
-        if (!ativo) return;
-        const mensagem =
-          err instanceof Error
-            ? err.message
-            : "Não foi possível carregar as matrículas.";
-        setErro(mensagem);
-      })
-      .finally(() => {
-        if (ativo) setCarregando(false);
-      });
-
-    return () => {
-      ativo = false;
-    };
-  }, [filtroOficinaId, filtroStatus, paginaAtual, recarregarChave]);
 
   function abrirModalNova() {
     setCriancaIdSelecionada("");
@@ -155,9 +114,8 @@ export default function MatriculasPage() {
         oficinaId: oficinaIdSelecionada,
       });
       setModalNovaAberto(false);
-      setCarregando(true);
       setPaginaAtual(1);
-      setRecarregarChave((prev) => prev + 1);
+      void atualizarConsultas("matriculas");
     } catch (err: unknown) {
       setErroNova(
         err instanceof Error
@@ -179,8 +137,7 @@ export default function MatriculasPage() {
     try {
       await atualizarStatusMatricula(matricula.id, { status: novoStatus });
       setMatriculaParaEncerrar(null);
-      setCarregando(true);
-      setRecarregarChave((prev) => prev + 1);
+      void atualizarConsultas("matriculas");
     } catch (err: unknown) {
       setErroAcao(
         err instanceof Error
@@ -327,7 +284,6 @@ export default function MatriculasPage() {
             opcoes={opcoesOficinas}
             value={filtroOficinaId}
             onChange={(e) => {
-              setCarregando(true);
               setPaginaAtual(1);
               setFiltroOficinaId(e.target.value);
             }}
@@ -338,7 +294,6 @@ export default function MatriculasPage() {
             opcoes={OPCOES_STATUS}
             value={filtroStatus}
             onChange={(e) => {
-              setCarregando(true);
               setPaginaAtual(1);
               setFiltroStatus(e.target.value as StatusMatricula | "");
             }}
@@ -369,7 +324,6 @@ export default function MatriculasPage() {
             itensPorPagina={ITENS_POR_PAGINA}
             nomeItens="matrículas"
             aoMudarPagina={(novaPagina) => {
-              setCarregando(true);
               setPaginaAtual(novaPagina);
             }}
           />

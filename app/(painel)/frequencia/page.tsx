@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { FileDown } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { formatarData } from "@/lib/datas";
@@ -67,7 +67,8 @@ export default function PaginaFrequencia() {
   const [turmaId, setTurmaId] = useState("");
   const [oficinaId, setOficinaId] = useState("");
 
-  const buscar = useCallback(
+  const { dados, erro, carregando } = useConsulta(
+    ["frequencia", agrupar, de, ate, turmaId, oficinaId],
     () =>
       buscarFrequencia({
         agrupar,
@@ -76,12 +77,10 @@ export default function PaginaFrequencia() {
         turmaId: turmaId || undefined,
         oficinaId: oficinaId || undefined,
       }),
-    [agrupar, de, ate, turmaId, oficinaId],
   );
-  const { dados, erro, carregando } = useConsulta(buscar);
-  const { dados: parametros } = useConsulta(buscarParametros);
-  const { dados: turmas } = useConsulta(listarTurmas);
-  const { dados: oficinas } = useConsulta(listarOficinas);
+  const { dados: parametros } = useConsulta("parametros", buscarParametros);
+  const { dados: turmas } = useConsulta("turmas", listarTurmas);
+  const { dados: oficinas } = useConsulta("oficinas", listarOficinas);
 
   const minimo = parametros?.limitePresenca ?? 75;
   const abaixo = (linha: ContagemFrequencia) => linha.taxaPresenca !== null && linha.taxaPresenca < minimo;

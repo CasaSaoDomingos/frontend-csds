@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSessao } from "@/contexts/SessaoContext";
+import { useAtualizarConsultas, useConsulta } from "@/hooks/useConsulta";
 import { adicionarDias, inicioDaSemana, paraIsoLocal } from "@/lib/datas";
 import { listarOficinasCalendario, listarProfessores, listarTurmasCalendario } from "@/services/calendario";
-import type { HorarioAula, OpcaoSimples, ProfessorResumo } from "@/types/calendario";
+import type { HorarioAula } from "@/types/calendario";
 import { Botao } from "@/components/ui/Botao";
 import { AbaDiasNaoLetivos } from "./_components/AbaDiasNaoLetivos";
 import { AbaHorarios } from "./_components/AbaHorarios";
@@ -35,44 +36,23 @@ export default function CalendarioPage() {
   const [filtros, setFiltros] = useState<FiltrosSemana>({ turmaId: "", oficinaId: "" });
 
   // Listas de apoio (selects e professores)
-  const [turmas, setTurmas] = useState<OpcaoSimples[]>([]);
-  const [oficinas, setOficinas] = useState<OpcaoSimples[]>([]);
-  const [professores, setProfessores] = useState<ProfessorResumo[]>([]);
+  // Falhas isoladas nas listas de apoio não bloqueiam o calendário.
+  const turmas = useConsulta("turmas-calendario", listarTurmasCalendario).dados ?? [];
+  const oficinas = useConsulta("oficinas-calendario", listarOficinasCalendario).dados ?? [];
+  const professores = useConsulta(podeEditar ? "professores" : null, listarProfessores).dados ?? [];
 
   // Somar 1 faz a parte correspondente buscar os dados de novo.
-  const [recargaSessoes, setRecargaSessoes] = useState(0);
-  const [recargaHorarios, setRecargaHorarios] = useState(0);
-  const [recargaDias, setRecargaDias] = useState(0);
+  const atualizarConsultas = useAtualizarConsultas();
 
   // Modais abertos pelos botões do cabeçalho (horário: null = novo; undefined = fechado)
   const [gerarAberto, setGerarAberto] = useState(false);
   const [horarioNoModal, setHorarioNoModal] = useState<HorarioAula | null | undefined>(undefined);
   const [diaAberto, setDiaAberto] = useState(false);
 
-  useEffect(() => {
-    let ativo = true;
-
-    Promise.all([
-      listarTurmasCalendario(),
-      listarOficinasCalendario(),
-      podeEditar ? listarProfessores() : Promise.resolve([]),
-    ])
-      .then(([listaTurmas, listaOficinas, listaProfessores]) => {
-        if (!ativo) return;
-        setTurmas(listaTurmas);
-        setOficinas(listaOficinas);
-        setProfessores(listaProfessores);
-      })
-      .catch(() => {
-        // Falhas isoladas não bloqueiam o calendário
-      });
-
-    return () => {
-      ativo = false;
-    };
-  }, [podeEditar]);
-
-  const recarregarSessoes = () => setRecargaSessoes((atual) => atual + 1);
+  // Mexer em horários ou dias não letivos também muda as aulas da semana.
+  const recarregarSessoes = () => void atualizarConsultas("sessoes");
+  const recarregarHorarios = () => void atualizarConsultas("horarios", "sessoes");
+  const recarregarDias = () => void atualizarConsultas("dias-nao-letivos", "sessoes");
   const opcoesTurmas = turmas.map((t) => ({ valor: t.id, rotulo: t.nome }));
   const opcoesOficinas = oficinas.map((o) => ({ valor: o.id, rotulo: o.nome }));
 
@@ -127,22 +107,16 @@ export default function CalendarioPage() {
           opcoesOficinas={opcoesOficinas}
           professores={professores}
           podeEditar={podeEditar}
-          recarga={recargaSessoes}
           aoAlterar={recarregarSessoes}
         />
       )}
 
-      {/* A key nova recria a aba, que busca os dados de novo. */}
       {podeEditar && abaAtiva === "HORARIOS" && (
-        <AbaHorarios
-          key={recargaHorarios}
-          aoEditar={setHorarioNoModal}
-          aoAlterar={() => setRecargaHorarios((atual) => atual + 1)}
-        />
+        <AbaHorarios aoEditar={setHorarioNoModal} aoAlterar={recarregarHorarios} />
       )}
 
       {podeEditar && abaAtiva === "DIAS_NAO_LETIVOS" && (
-        <AbaDiasNaoLetivos key={recargaDias} aoAlterar={() => setRecargaDias((atual) => atual + 1)} />
+        <AbaDiasNaoLetivos aoAlterar={recarregarDias} />
       )}
 
       {/* Os modais só existem enquanto estão abertos, então sempre abrem com o formulário limpo. */}
@@ -164,7 +138,7 @@ export default function CalendarioPage() {
           aoFechar={() => setHorarioNoModal(undefined)}
           aoSalvar={() => {
             setHorarioNoModal(undefined);
-            setRecargaHorarios((atual) => atual + 1);
+            recarregarHorarios();
           }}
         />
       )}
@@ -175,7 +149,7 @@ export default function CalendarioPage() {
           aoFechar={() => setDiaAberto(false)}
           aoSalvar={() => {
             setDiaAberto(false);
-            setRecargaDias((atual) => atual + 1);
+            recarregarDias();
           }}
         />
       )}

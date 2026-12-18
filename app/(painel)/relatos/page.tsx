@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useConsulta } from "@/hooks/useConsulta";
 import { formatarData } from "@/lib/datas";
 import { listarRelatos } from "@/services/relatos";
 import type { Relato, StatusRelato } from "@/types/relato";
@@ -36,52 +37,26 @@ function rotuloStatus(status: StatusRelato) {
 }
 
 export default function RelatosPage() {
-  const [relatos, setRelatos] = useState<Relato[]>([]);
   const [statusFiltro, setStatusFiltro] = useState<StatusRelato | "">("");
   const [dataInicio, setDataInicio] = useState("");
   const [dataFim, setDataFim] = useState("");
   const [pagina, setPagina] = useState(1);
-  const [totalItens, setTotalItens] = useState(0);
-  const [totalPaginas, setTotalPaginas] = useState(1);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState("");
-
-  useEffect(() => {
-    let ativo = true;
-
-    listarRelatos({
-      status: statusFiltro,
-      de: dataInicio || undefined,
-      ate: dataFim || undefined,
-      pagina,
-      limite: LIMITE_POR_PAGINA,
-    })
-      .then((resposta) => {
-        if (!ativo) return;
-        setRelatos(resposta.dados);
-        setTotalItens(resposta.total);
-        setTotalPaginas(resposta.totalPaginas);
-        setErro("");
-      })
-      .catch((err: unknown) => {
-        if (!ativo) return;
-        setErro(
-          err instanceof Error
-            ? err.message
-            : "Não foi possível carregar os relatos.",
-        );
-      })
-      .finally(() => {
-        if (ativo) setCarregando(false);
-      });
-
-    return () => {
-      ativo = false;
-    };
-  }, [statusFiltro, dataInicio, dataFim, pagina]);
+  const { dados, erro, carregando } = useConsulta(
+    ["relatos", statusFiltro, dataInicio, dataFim, pagina],
+    () =>
+      listarRelatos({
+        status: statusFiltro,
+        de: dataInicio || undefined,
+        ate: dataFim || undefined,
+        pagina,
+        limite: LIMITE_POR_PAGINA,
+      }),
+  );
+  const relatos: Relato[] = dados?.dados ?? [];
+  const totalItens = dados?.total ?? 0;
+  const totalPaginas = dados?.totalPaginas ?? 1;
 
   function limparFiltros() {
-    setCarregando(true);
     setStatusFiltro("");
     setDataInicio("");
     setDataFim("");
@@ -108,7 +83,6 @@ export default function RelatosPage() {
             opcoes={OPCOES_STATUS}
             value={statusFiltro}
             onChange={(e) => {
-              setCarregando(true);
               setStatusFiltro(e.target.value as StatusRelato | "");
               setPagina(1);
             }}
@@ -119,7 +93,6 @@ export default function RelatosPage() {
             type="date"
             value={dataInicio}
             onChange={(e) => {
-              setCarregando(true);
               setDataInicio(e.target.value);
               setPagina(1);
             }}
@@ -130,7 +103,6 @@ export default function RelatosPage() {
             type="date"
             value={dataFim}
             onChange={(e) => {
-              setCarregando(true);
               setDataFim(e.target.value);
               setPagina(1);
             }}
@@ -201,7 +173,6 @@ export default function RelatosPage() {
             itensPorPagina={LIMITE_POR_PAGINA}
             nomeItens="relatos"
             aoMudarPagina={(novaPagina) => {
-              setCarregando(true);
               setPagina(novaPagina);
             }}
           />

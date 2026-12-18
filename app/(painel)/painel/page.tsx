@@ -8,7 +8,7 @@ import { Carregando } from "@/components/ui/Carregando";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 
 export default function Painel() {
-  const { dados, erro, carregando } = useConsulta(buscarDashboard);
+  const { dados, erro, carregando } = useConsulta("dashboard", buscarDashboard);
   return (
     <section className="grid gap-4">
       <h1 className="text-titulo-pagina">Painel gerencial</h1>

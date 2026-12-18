@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useConsulta } from "@/hooks/useConsulta";
 import { formatarData } from "@/lib/datas";
 import { listarSessoesPorData } from "@/services/chamada";
 import type { SessaoChamada } from "@/types/chamada";
@@ -37,38 +38,10 @@ export default function ChamadaListaPage() {
   const [dataSelecionada, setDataSelecionada] = useState<string>(() =>
     hojeIsoLocal(),
   );
-  const [sessoes, setSessoes] = useState<SessaoChamada[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState("");
-
-  useEffect(() => {
-    let ativo = true;
-
-    listarSessoesPorData(dataSelecionada)
-      .then((lista) => {
-        if (!ativo) return;
-        const ordenadas = [...lista].sort((a, b) =>
-          a.horaInicio.localeCompare(b.horaInicio),
-        );
-        setSessoes(ordenadas);
-        setErro("");
-      })
-      .catch((err: unknown) => {
-        if (!ativo) return;
-        setErro(
-          err instanceof Error
-            ? err.message
-            : "Não foi possível carregar as aulas do dia.",
-        );
-      })
-      .finally(() => {
-        if (ativo) setCarregando(false);
-      });
-
-    return () => {
-      ativo = false;
-    };
-  }, [dataSelecionada]);
+  const { dados, erro, carregando } = useConsulta(["sessoes-do-dia", dataSelecionada], () =>
+    listarSessoesPorData(dataSelecionada),
+  );
+  const sessoes = [...(dados ?? [])].sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
 
   return (
     <div className="space-y-6">
@@ -89,7 +62,6 @@ export default function ChamadaListaPage() {
             value={dataSelecionada}
             onChange={(e) => {
               if (!e.target.value) return;
-              setCarregando(true);
               setDataSelecionada(e.target.value);
             }}
           />

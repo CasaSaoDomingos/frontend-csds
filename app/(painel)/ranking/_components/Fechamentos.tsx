@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { useSessao } from "@/contexts/SessaoContext";
 import { buscarFechamento, listarFechamentos, reabrirFechamento } from "@/services/ranking";
@@ -23,8 +23,9 @@ import { ListaRanking } from "./ListaRanking";
 export function Fechamentos({ ano }: { ano: number }) {
   const { usuario } = useSessao();
   const [pagina, setPagina] = useState(1);
-  const buscar = useCallback(() => listarFechamentos(ano, pagina), [ano, pagina]);
-  const { dados, erro, carregando, recarregar } = useConsulta(buscar);
+  const { dados, erro, carregando, recarregar } = useConsulta(["fechamentos-ranking", ano, pagina], () =>
+    listarFechamentos(ano, pagina),
+  );
 
   const [aberto, setAberto] = useState<Fechamento | null>(null);
   const [reabrindo, setReabrindo] = useState(false);

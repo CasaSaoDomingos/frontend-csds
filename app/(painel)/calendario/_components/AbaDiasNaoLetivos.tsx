@@ -19,7 +19,7 @@ type AbaDiasNaoLetivosProps = {
 
 /** Aba "Dias não letivos": feriados e recessos, em que não são geradas aulas. */
 export function AbaDiasNaoLetivos({ aoAlterar }: AbaDiasNaoLetivosProps) {
-  const { dados: dias, erro, carregando } = useConsulta(listarDiasNaoLetivos);
+  const { dados: dias, erro, carregando } = useConsulta("dias-nao-letivos", listarDiasNaoLetivos);
   const [erroAcao, setErroAcao] = useState("");
 
   async function remover(id: string) {

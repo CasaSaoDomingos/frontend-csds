@@ -21,7 +21,7 @@ const NOMES_PERFIL: Record<Perfil, string> = {
 };
 
 export default function Usuarios() {
-  const { dados, erro, carregando, recarregar } = useConsulta(listarUsuarios);
+  const { dados, erro, carregando, recarregar } = useConsulta("usuarios", listarUsuarios);
   const [editando, setEditando] = useState<Usuario | null>(null);
   const [aberto, setAberto] = useState(false);
   const [falha, setFalha] = useState("");
