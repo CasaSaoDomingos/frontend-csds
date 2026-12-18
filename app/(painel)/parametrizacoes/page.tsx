@@ -14,7 +14,7 @@ import type { Dominio } from "@/types/dominio";
 import { ParametrosSistema } from "./_components/ParametrosSistema";
 
 export default function Parametrizacoes() {
-  const { dados, erro, carregando, recarregar } = useConsulta(listarDominios);
+  const { dados, erro, carregando, recarregar } = useConsulta("dominios", listarDominios);
   const [tipo, setTipo] = useState("escolaridades");
   const [item, setItem] = useState<Dominio | null>(null);
   const [falha, setFalha] = useState("");

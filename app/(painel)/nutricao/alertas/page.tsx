@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { CheckCircle2, Plus } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { criarAlerta, listarAlertas, resolverAlerta } from "@/services/nutricao";
@@ -27,11 +27,9 @@ export default function AlertasPage() {
   const alunos = useAlunosAtivos();
   const [situacao, setSituacao] = useState<"abertos" | "resolvidos">("abertos");
   const [pagina, setPagina] = useState(1);
-  const buscar = useCallback(
-    () => listarAlertas({ resolvido: situacao === "resolvidos", page: pagina, limit: POR_PAGINA }),
-    [situacao, pagina],
+  const { dados, erro, carregando, recarregar } = useConsulta(["alertas-nutricao", situacao, pagina], () =>
+    listarAlertas({ resolvido: situacao === "resolvidos", page: pagina, limit: POR_PAGINA }),
   );
-  const { dados, erro, carregando, recarregar } = useConsulta(buscar);
 
   const [novoAberto, setNovoAberto] = useState(false);
   const [descricao, setDescricao] = useState("");

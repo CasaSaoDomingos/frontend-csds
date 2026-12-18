@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { useConsulta } from "@/hooks/useConsulta";
+import { useAtualizarConsultas, useConsulta } from "@/hooks/useConsulta";
 import { atualizarAluno, criarAluno } from "@/services/alunos";
 import { listarDominios } from "@/services/dominios";
 import { listarTurmas } from "@/services/turmas";
@@ -116,6 +116,7 @@ type FormularioAlunoProps = {
 
 export function FormularioAluno({ aluno }: FormularioAlunoProps) {
   const router = useRouter();
+  const atualizarConsultas = useAtualizarConsultas();
   const editando = Boolean(aluno);
 
   const [valores, setValores] = useState<Valores>(() => valoresIniciais(aluno));
@@ -128,8 +129,8 @@ export function FormularioAluno({ aluno }: FormularioAlunoProps) {
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
 
-  const { dados: dominios } = useConsulta(listarDominios);
-  const { dados: turmas } = useConsulta(listarTurmas);
+  const { dados: dominios } = useConsulta("dominios", listarDominios);
+  const { dados: turmas } = useConsulta("turmas", listarTurmas);
 
   const opcoesEscolaridade = (dominios?.escolaridades ?? []).map((e) => ({
     valor: e.id,
@@ -198,6 +199,8 @@ export function FormularioAluno({ aluno }: FormularioAlunoProps) {
               turmaId: turmaId || null,
               consentimentoLgpd: true,
             });
+      // A ficha e a lista de alunos já estavam em cache: descarta para mostrar o que foi salvo.
+      void atualizarConsultas("aluno", "alunos");
       router.push(`/alunos/${salvo.id}`);
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : "Não foi possível salvar a ficha.");

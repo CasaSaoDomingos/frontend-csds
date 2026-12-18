@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DIAS_SEMANA } from "@/constants/diasSemana";
+import { useConsulta } from "@/hooks/useConsulta";
 import { adicionarDias, formatarData, inicioDaSemana, paraIsoLocal } from "@/lib/datas";
 import { listarSessoes } from "@/services/calendario";
 import type { ProfessorResumo, SessaoAula } from "@/types/calendario";
@@ -26,13 +27,9 @@ type VisaoSemanalProps = {
   opcoesOficinas: OpcaoSelect[];
   professores: ProfessorResumo[];
   podeEditar: boolean;
-  /** Muda quando algo fora daqui altera as aulas (gerar aulas, aula avulsa). */
-  recarga: number;
   /** Chamado depois de remarcar, cancelar ou trocar o professor. */
   aoAlterar: () => void;
 };
-
-type Resultado = { chave: string; sessoes: SessaoAula[]; erro: string };
 
 /** Aba "Visão semanal": as aulas de domingo a sábado, com filtros de turma e oficina. */
 export function VisaoSemanal({
@@ -44,10 +41,8 @@ export function VisaoSemanal({
   opcoesOficinas,
   professores,
   podeEditar,
-  recarga,
   aoAlterar,
 }: VisaoSemanalProps) {
-  const [resultado, setResultado] = useState<Resultado | null>(null);
   const [paraRemarcar, setParaRemarcar] = useState<SessaoAula | null>(null);
   const [paraCancelar, setParaCancelar] = useState<SessaoAula | null>(null);
 
@@ -56,25 +51,11 @@ export function VisaoSemanal({
   const dataAte = paraIsoLocal(dias[6]);
   const { turmaId, oficinaId } = filtros;
 
-  // Cada combinação de semana, filtros e recarga é uma consulta; enquanto a resposta dela não chega, mostra "Carregando".
-  const chave = [dataDe, dataAte, turmaId, oficinaId, recarga].join("|");
-  const pronto = resultado?.chave === chave ? resultado : null;
-
-  useEffect(() => {
-    let ativo = true;
-    listarSessoes({ de: dataDe, ate: dataAte, turmaId: turmaId || undefined, oficinaId: oficinaId || undefined })
-      .then((sessoes) => {
-        if (ativo) setResultado({ chave, sessoes, erro: "" });
-      })
-      .catch((err: unknown) => {
-        if (!ativo) return;
-        const erro = err instanceof Error ? err.message : "Não foi possível carregar as aulas da semana.";
-        setResultado({ chave, sessoes: [], erro });
-      });
-    return () => {
-      ativo = false;
-    };
-  }, [chave, dataDe, dataAte, turmaId, oficinaId]);
+  // Cada combinação de semana e filtros é uma consulta; enquanto a resposta dela não chega, mostra "Carregando".
+  const { dados: sessoes, erro, carregando } = useConsulta(
+    ["sessoes", dataDe, dataAte, turmaId, oficinaId],
+    () => listarSessoes({ de: dataDe, ate: dataAte, turmaId: turmaId || undefined, oficinaId: oficinaId || undefined }),
+  );
 
   return (
     <div className="space-y-6">
@@ -115,15 +96,15 @@ export function VisaoSemanal({
         </div>
       </Cartao>
 
-      {!pronto ? (
+      {carregando ? (
         <Carregando mensagem="Carregando aulas da semana..." />
-      ) : pronto.erro ? (
-        <MensagemErro mensagem={pronto.erro} />
+      ) : erro ? (
+        <MensagemErro mensagem={erro} />
       ) : (
         <div className="grid gap-4 md:grid-cols-7">
           {dias.map((dia) => {
             const isoDia = paraIsoLocal(dia);
-            const aulasDoDia = pronto.sessoes
+            const aulasDoDia = (sessoes ?? [])
               .filter((s) => s.data.slice(0, 10) === isoDia)
               .sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
 

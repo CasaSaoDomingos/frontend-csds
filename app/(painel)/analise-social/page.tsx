@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { Accessibility, Bus, CalendarCheck, FileDown, HandCoins, Home, Users } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { buscarAnaliseSocial } from "@/services/relatorios";
@@ -33,11 +33,9 @@ export default function AnaliseSocialPage() {
   const [ano, setAno] = useState<number | undefined>();
   const [serie, setSerie] = useState("");
   const [bairro, setBairro] = useState("");
-  const buscar = useCallback(
-    () => buscarAnaliseSocial({ ano, serie: serie || undefined, bairro: bairro || undefined }),
-    [ano, serie, bairro],
+  const { dados, erro, carregando } = useConsulta(["analise-social", ano, serie, bairro], () =>
+    buscarAnaliseSocial({ ano, serie: serie || undefined, bairro: bairro || undefined }),
   );
-  const { dados, erro, carregando } = useConsulta(buscar);
 
   if (erro) return <MensagemErro mensagem={erro} />;
   if (!dados) return <Carregando />;

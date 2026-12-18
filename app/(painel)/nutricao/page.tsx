@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { excluirMedicao, listarMedicoes, registrarMedicao } from "@/services/nutricao";
@@ -29,11 +29,9 @@ export default function MedicoesPage() {
   const alunos = useAlunosAtivos();
   const [criancaId, setCriancaId] = useState("");
   const [pagina, setPagina] = useState(1);
-  const buscar = useCallback(
-    () => listarMedicoes({ criancaId: criancaId || undefined, page: pagina, limit: POR_PAGINA }),
-    [criancaId, pagina],
+  const { dados, erro, carregando, recarregar } = useConsulta(["medicoes", criancaId, pagina], () =>
+    listarMedicoes({ criancaId: criancaId || undefined, page: pagina, limit: POR_PAGINA }),
   );
-  const { dados, erro, carregando, recarregar } = useConsulta(buscar);
 
   const [novaAberta, setNovaAberta] = useState(false);
   const [paraExcluir, setParaExcluir] = useState<Medicao | null>(null);

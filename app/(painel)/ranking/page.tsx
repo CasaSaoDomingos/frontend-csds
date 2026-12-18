@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { FileDown, Lock } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { useSessao } from "@/contexts/SessaoContext";
@@ -32,9 +32,10 @@ export default function RankingPage() {
   const [turmaId, setTurmaId] = useState("");
   const mesFiltro = tipo === "mensal" ? mes : undefined;
 
-  const buscar = useCallback(() => buscarRanking({ ano, mes: mesFiltro, turmaId: turmaId || undefined }), [ano, mesFiltro, turmaId]);
-  const { dados, erro, carregando } = useConsulta(buscar);
-  const { dados: turmas } = useConsulta(listarTurmas);
+  const { dados, erro, carregando } = useConsulta(["ranking", ano, mesFiltro, turmaId], () =>
+    buscarRanking({ ano, mes: mesFiltro, turmaId: turmaId || undefined }),
+  );
+  const { dados: turmas } = useConsulta("turmas", listarTurmas);
 
   const [confirmando, setConfirmando] = useState(false);
   const [falha, setFalha] = useState("");

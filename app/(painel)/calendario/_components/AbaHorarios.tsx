@@ -22,7 +22,7 @@ type AbaHorariosProps = {
 
 /** Aba "Horários": a grade semanal que serve de base para gerar as aulas. */
 export function AbaHorarios({ aoEditar, aoAlterar }: AbaHorariosProps) {
-  const { dados: horarios, erro, carregando } = useConsulta(listarHorarios);
+  const { dados: horarios, erro, carregando } = useConsulta("horarios", listarHorarios);
   const [erroAcao, setErroAcao] = useState("");
 
   async function desativar(id: string) {

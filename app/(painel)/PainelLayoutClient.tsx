@@ -3,10 +3,15 @@
 /** Protege as rotas internas e organiza o menu e a barra superior. */
 import { useEffect, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { SWRConfig } from "swr";
 import { useSessao } from "@/contexts/SessaoContext";
 import { MenuLateral } from "@/components/layout/MenuLateral";
 import { BarraSuperior } from "@/components/layout/BarraSuperior";
 import { ITENS_MENU } from "@/constants/menu";
+
+// Cache próprio do painel: some ao sair e começa vazio no próximo login, para que
+// ninguém veja, nem por um instante, os dados buscados pela pessoa anterior.
+const CACHE_DO_PAINEL = { provider: () => new Map() };
 
 export function PainelLayoutClient({ children }: { children: ReactNode }) {
   const { usuario, carregando } = useSessao();
@@ -55,7 +60,11 @@ export function PainelLayoutClient({ children }: { children: ReactNode }) {
             {semPermissao ? (
               <p role="alert">Você não tem permissão para ver esta página.</p>
             ) : (
-              usuario && children
+              usuario && (
+                <SWRConfig key={usuario.id} value={CACHE_DO_PAINEL}>
+                  {children}
+                </SWRConfig>
+              )
             )}
           </main>
         </div>

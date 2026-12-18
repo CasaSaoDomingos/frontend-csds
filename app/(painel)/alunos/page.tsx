@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSessao } from "@/contexts/SessaoContext";
@@ -36,25 +36,22 @@ export default function PaginaAlunos() {
   const [deficiencia, setDeficiencia] = useState("");
   const [pagina, setPagina] = useState(1);
 
-  const { dados: turmas } = useConsulta(listarTurmas);
+  const { dados: turmas } = useConsulta("turmas", listarTurmas);
 
-  const consultarAlunos = useCallback(
-    () =>
-      listarAlunos({
-        q: busca.trim() || undefined,
-        turmaId: turmaId || undefined,
-        ativo: ativo || undefined,
-        // Regra LGPD: professor nunca envia filtros socioeconômicos (evita 403)
-        bairro: podeGerenciar ? bairro.trim() || undefined : undefined,
-        recebeBolsaFamilia: podeGerenciar ? bolsaFamilia || undefined : undefined,
-        possuiDeficiencia: podeGerenciar ? deficiencia || undefined : undefined,
-        page: pagina,
-        limit: ITENS_POR_PAGINA,
-      }),
-    [busca, turmaId, ativo, bairro, bolsaFamilia, deficiencia, pagina, podeGerenciar],
+  const consulta = {
+    q: busca.trim() || undefined,
+    turmaId: turmaId || undefined,
+    ativo: ativo || undefined,
+    // Regra LGPD: professor nunca envia filtros socioeconômicos (evita 403)
+    bairro: podeGerenciar ? bairro.trim() || undefined : undefined,
+    recebeBolsaFamilia: podeGerenciar ? bolsaFamilia || undefined : undefined,
+    possuiDeficiencia: podeGerenciar ? deficiencia || undefined : undefined,
+    page: pagina,
+    limit: ITENS_POR_PAGINA,
+  };
+  const { dados: resultado, erro, carregando } = useConsulta(["alunos", consulta], () =>
+    listarAlunos(consulta),
   );
-
-  const { dados: resultado, erro, carregando } = useConsulta(consultarAlunos);
 
   const opcoesTurmas = (turmas ?? [])
     .filter((t) => t.ativa)

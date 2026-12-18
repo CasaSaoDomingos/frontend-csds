@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { listarAuditoria } from "@/services/auditoria";
 import { listarUsuarios } from "@/services/usuarios";
@@ -18,12 +18,10 @@ import type { Auditoria as RegistroAuditoria } from "@/types/auditoria";
 export default function Auditoria() {
   const [filtros, setFiltros] = useState("");
   const [pagina, setPagina] = useState(1);
-  const buscar = useCallback(
-    () => listarAuditoria(`${filtros}&page=${pagina}&limit=20`),
-    [filtros, pagina],
+  const { dados, erro, carregando } = useConsulta(["auditoria", filtros, pagina], () =>
+    listarAuditoria(`${filtros}&page=${pagina}&limit=20`),
   );
-  const { dados, erro, carregando } = useConsulta(buscar);
-  const { dados: usuarios, erro: erroUsuarios } = useConsulta(listarUsuarios);
+  const { dados: usuarios, erro: erroUsuarios } = useConsulta("usuarios", listarUsuarios);
 
   function filtrar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
