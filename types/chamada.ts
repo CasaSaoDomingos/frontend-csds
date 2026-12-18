@@ -1,9 +1,12 @@
+import type { JustificativaResumo } from "@/types/justificativa";
+
 export type StatusPresenca = "PENDENTE" | "PRESENTE" | "FALTOU";
 
 export type Presenca = {
   id: string;
   status: StatusPresenca;
   comportamento: number | null;
+  justificativa?: JustificativaResumo | null;
   crianca: {
     id: string;
     nome: string;
