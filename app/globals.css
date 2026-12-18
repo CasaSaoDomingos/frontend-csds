@@ -91,6 +91,8 @@
   --text-corpo--line-height: 1.5;
   --text-corpo-sm: 0.875rem; /* 14px: tabelas e menus */
   --text-corpo-sm--line-height: 1.45;
+  --text-legenda: 0.75rem; /* 12px: subtítulo do logo no menu lateral, como no Figma */
+  --text-legenda--line-height: 1.4;
 
   /* -------------------------------------------------------------------------
    * Formas e elevação

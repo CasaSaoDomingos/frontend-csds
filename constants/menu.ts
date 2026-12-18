@@ -1,4 +1,23 @@
-/** Relaciona cada item de navegação aos perfis autorizados. */
+/** Relaciona cada item de navegação aos perfis autorizados e ao ícone do menu. */
+import {
+    Apple,
+    Award,
+    BookOpen,
+    CalendarDays,
+    ChartColumn,
+    ClipboardCheck,
+    ClipboardList,
+    FileText,
+    House,
+    MessageSquare,
+    Percent,
+    School,
+    ShieldCheck,
+    SlidersHorizontal,
+    UserCog,
+    Users,
+    type LucideIcon,
+} from "lucide-react";
 import { ROTAS } from "@/constants/rotas";
 import type { Perfil } from "@/types/usuario";
 const todos: Perfil[] = [
@@ -10,85 +29,107 @@ const gestao: Perfil[] = [
     "ADMIN",
     "COORDENADOR"
 ];
-export const ITENS_MENU = [
+export type ItemMenu = {
+    titulo: string;
+    rota: string;
+    perfis: Perfil[];
+    icone: LucideIcon;
+};
+export const ITENS_MENU: ItemMenu[] = [
     {
         titulo: "Painel",
         rota: ROTAS.painel,
-        perfis: todos
+        perfis: todos,
+        icone: House
     },
     {
         titulo: "Alunos",
         rota: ROTAS.alunos,
-        perfis: todos
+        perfis: todos,
+        icone: Users
     },
     {
         titulo: "Oficinas",
         rota: ROTAS.oficinas,
-        perfis: todos
+        perfis: todos,
+        icone: BookOpen
     },
     {
         titulo: "Turmas",
         rota: ROTAS.turmas,
-        perfis: gestao
+        perfis: gestao,
+        icone: School
     },
     {
         titulo: "Matrículas",
         rota: ROTAS.matriculas,
-        perfis: gestao
+        perfis: gestao,
+        icone: ClipboardList
     },
     {
         titulo: "Calendário",
         rota: ROTAS.calendario,
-        perfis: todos
+        perfis: todos,
+        icone: CalendarDays
     },
     {
         titulo: "Chamada",
         rota: ROTAS.chamada,
-        perfis: todos
+        perfis: todos,
+        icone: ClipboardCheck
     },
     {
         titulo: "Relatos",
         rota: ROTAS.relatos,
-        perfis: todos
+        perfis: todos,
+        icone: MessageSquare
     },
     {
         titulo: "Frequência",
         rota: ROTAS.frequencia,
-        perfis: gestao
+        perfis: gestao,
+        icone: Percent
     },
     {
         titulo: "Justificativas",
         rota: ROTAS.justificativas,
-        perfis: gestao
+        perfis: gestao,
+        icone: FileText
     },
     {
         titulo: "Ranking",
         rota: ROTAS.ranking,
-        perfis: todos
+        perfis: todos,
+        icone: Award
     },
     {
         titulo: "Análise social",
         rota: ROTAS.analiseSocial,
-        perfis: gestao
+        perfis: gestao,
+        icone: ChartColumn
     },
     {
         titulo: "Nutrição",
         rota: ROTAS.nutricao,
-        perfis: gestao
+        perfis: gestao,
+        icone: Apple
     },
     {
         titulo: "Usuários",
         rota: ROTAS.usuarios,
-        perfis: ["ADMIN"] as Perfil[]
+        perfis: ["ADMIN"],
+        icone: UserCog
     },
     {
         titulo: "Parametrizações",
         rota: ROTAS.parametrizacoes,
-        perfis: gestao
+        perfis: gestao,
+        icone: SlidersHorizontal
     },
     {
         titulo: "Auditoria",
         rota: ROTAS.auditoria,
-        perfis: ["ADMIN"] as Perfil[]
+        perfis: ["ADMIN"],
+        icone: ShieldCheck
     }
 ];
