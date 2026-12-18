@@ -5,6 +5,7 @@ import { Logo } from "@/components/layout/Logo";
 import { IconeWhatsapp } from "@/components/ui/IconeWhatsapp";
 import { Sobretitulo } from "@/components/ui/Sobretitulo";
 import { CONTEUDO_SITE } from "./largura";
+import { LinkInicio } from "./LinkInicio";
 
 const link = "text-corpo-sm text-superficie hover:underline";
 
@@ -14,7 +15,9 @@ export function Rodape() {
       <div className={`${CONTEUDO_SITE} flex flex-col gap-8 pt-12 pb-10 lg:pt-16`}>
         <div className="flex flex-col justify-between gap-10 lg:flex-row">
           <div className="flex flex-col gap-4">
-            <Logo fundo="escuro" />
+            <LinkInicio className="self-start">
+              <Logo fundo="escuro" />
+            </LinkInicio>
             <p className="max-w-90 text-corpo-sm text-superficie/72">{INSTITUICAO.rodape}</p>
           </div>
           <div className="flex flex-wrap gap-x-12 gap-y-10 lg:flex-nowrap xl:gap-x-16">

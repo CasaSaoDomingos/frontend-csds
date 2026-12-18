@@ -117,3 +117,11 @@ body {
   font-family: var(--font-sans);
   font-weight: var(--font-weight-regular);
 }
+
+/* Rolagem suave só no site público: os links do cabeçalho e o logo voltando ao início.
+   Quem pediu menos movimento no sistema operacional continua com o salto direto. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-rolagem-suave]) {
+    scroll-behavior: smooth;
+  }
+}
