@@ -70,20 +70,20 @@
   --font-weight-extrabold: 800; /* títulos e métricas */
 
   /* Escala: o guia dá uma faixa, e o clamp acompanha a largura da tela */
-  --text-display: clamp(2.5rem, 2rem + 1.6vw, 3.5rem); /* 40px a 56px: título do site público */
+  --text-display: clamp(2.5rem, 1.7rem + 2vw, 3.5rem); /* 40px a 56px (56px na tela de 1440px, como no Figma): título do site público */
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.01em;
   --text-display--font-weight: 800;
 
-  --text-kpi: clamp(2.25rem, 1.95rem + 0.8vw, 2.625rem); /* 36px a 42px */
+  --text-kpi: clamp(2.25rem, 1.95rem + 0.8vw, 2.5rem); /* 36px a 40px (KPI do Figma) */
   --text-kpi--line-height: 1.1;
   --text-kpi--font-weight: 800;
 
-  --text-titulo-pagina: clamp(1.75rem, 1.6rem + 0.4vw, 2rem); /* 28px a 32px */
+  --text-titulo-pagina: clamp(1.75rem, 1.6rem + 0.4vw, 1.875rem); /* 28px a 30px (Título da página do Figma) */
   --text-titulo-pagina--line-height: 1.2;
   --text-titulo-pagina--font-weight: 700;
 
-  --text-titulo-cartao: clamp(1.125rem, 1.08rem + 0.15vw, 1.25rem); /* 18px a 20px */
+  --text-titulo-cartao: 1.125rem; /* 18px (Título do cartão do Figma) */
   --text-titulo-cartao--line-height: 1.3;
   --text-titulo-cartao--font-weight: 700;
 
