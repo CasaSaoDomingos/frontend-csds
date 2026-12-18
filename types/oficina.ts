@@ -4,6 +4,8 @@ export type Oficina = {
   slug: string;
   descricao: string | null;
   local: string | null;
+  /** Uma das categorias das parametrizações. */
+  categoria: string | null;
   ativa: boolean;
 };
 
@@ -25,11 +27,13 @@ export type NovaOficina = {
   nome: string;
   descricao?: string;
   local?: string;
+  categoria?: string;
 };
 
 export type AtualizarOficina = {
   nome?: string;
   descricao?: string | null;
   local?: string | null;
+  categoria?: string | null;
   ativa?: boolean;
 };
