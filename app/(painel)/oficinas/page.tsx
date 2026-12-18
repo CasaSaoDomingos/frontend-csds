@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
@@ -13,6 +13,8 @@ import { Modal } from "@/components/ui/Modal";
 import { Select, type OpcaoSelect } from "@/components/ui/Select";
 import { Tabela, type ColunaTabela } from "@/components/ui/Tabela";
 import { useSessao } from "@/contexts/SessaoContext";
+import { useConsulta } from "@/hooks/useConsulta";
+import { buscarParametros } from "@/services/parametros";
 import {
   atualizarOficina,
   criarOficina,
@@ -30,6 +32,12 @@ const OPCOES_SITUACAO: OpcaoSelect[] = [
 export default function OficinasPage() {
   const { usuario } = useSessao();
   const podeGerenciar = usuario?.role === "ADMIN" || usuario?.role === "COORDENADOR";
+  // As categorias vêm das parametrizações, que só a gestão consulta.
+  const buscarCategorias = useCallback(
+    () => (podeGerenciar ? buscarParametros().then((p) => p.categoriasOficina) : Promise.resolve([] as string[])),
+    [podeGerenciar],
+  );
+  const { dados: categorias } = useConsulta(buscarCategorias);
 
   const [oficinas, setOficinas] = useState<Oficina[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -43,6 +51,7 @@ export default function OficinasPage() {
   const [nome, setNome] = useState("");
   const [descricao, setDescricao] = useState("");
   const [local, setLocal] = useState("");
+  const [categoria, setCategoria] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [erroFormulario, setErroFormulario] = useState("");
 
@@ -71,6 +80,7 @@ export default function OficinasPage() {
     setNome("");
     setDescricao("");
     setLocal("");
+    setCategoria("");
     setErroFormulario("");
     setModalFormularioAberto(true);
   }
@@ -80,6 +90,7 @@ export default function OficinasPage() {
     setNome(oficina.nome);
     setDescricao(oficina.descricao ?? "");
     setLocal(oficina.local ?? "");
+    setCategoria(oficina.categoria ?? "");
     setErroFormulario("");
     setModalFormularioAberto(true);
   }
@@ -93,6 +104,7 @@ export default function OficinasPage() {
       nome: nome.trim(),
       descricao: descricao.trim() || undefined,
       local: local.trim() || undefined,
+      categoria: categoria || undefined,
     };
 
     try {
@@ -101,6 +113,7 @@ export default function OficinasPage() {
           nome: payload.nome,
           descricao: descricao.trim() || null,
           local: local.trim() || null,
+          categoria: categoria || null,
         });
       } else {
         await criarOficina(payload);
@@ -157,6 +170,11 @@ export default function OficinasPage() {
           {oficina.nome}
         </Link>
       ),
+    },
+    {
+      chave: "categoria",
+      cabecalho: "Categoria",
+      renderizar: (oficina) => oficina.categoria || "—",
     },
     {
       chave: "local",
@@ -268,6 +286,18 @@ export default function OficinasPage() {
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             required
+          />
+
+          <Select
+            label="Categoria"
+            name="categoria"
+            placeholder="Sem categoria"
+            value={categoria}
+            onChange={(e) => setCategoria(e.target.value)}
+            opcoes={[...new Set([...(categorias ?? []), ...(categoria ? [categoria] : [])])].map((c) => ({
+              valor: c,
+              rotulo: c,
+            }))}
           />
 
           <Input

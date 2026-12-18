@@ -70,6 +70,11 @@
   --font-weight-extrabold: 800; /* títulos e métricas */
 
   /* Escala: o guia dá uma faixa, e o clamp acompanha a largura da tela */
+  --text-display: clamp(2.5rem, 2rem + 1.6vw, 3.5rem); /* 40px a 56px: título do site público */
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.01em;
+  --text-display--font-weight: 800;
+
   --text-kpi: clamp(2.25rem, 1.95rem + 0.8vw, 2.625rem); /* 36px a 42px */
   --text-kpi--line-height: 1.1;
   --text-kpi--font-weight: 800;

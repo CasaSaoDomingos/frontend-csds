@@ -39,10 +39,18 @@ export function PainelLayoutClient({ children }: { children: ReactNode }) {
         }
         aria-hidden={!usuario}
       >
-        {usuario && <MenuLateral perfil={usuario.role} />}
+        {usuario && (
+          <div className="print:hidden">
+            <MenuLateral perfil={usuario.role} />
+          </div>
+        )}
         <div className="flex-1 min-w-0">
-          {usuario && <BarraSuperior />}
-          <main className="p-4">
+          {usuario && (
+            <div className="print:hidden">
+              <BarraSuperior />
+            </div>
+          )}
+          <main className="p-4 print:p-0">
             {/* Sem permissão, a tela nem é montada: não busca dados nem os deixa escondidos na página. */}
             {semPermissao ? (
               <p role="alert">Você não tem permissão para ver esta página.</p>

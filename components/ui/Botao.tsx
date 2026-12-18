@@ -18,6 +18,11 @@ const tamanhos = {
   pequeno: "rounded-botao-sm px-3 py-1.5 text-corpo-sm",
 };
 
+/** As classes do botão, para um link (<Link>) com a mesma aparência. */
+export function classesBotao(variante: keyof typeof variantes = "primario", tamanho: keyof typeof tamanhos = "padrao") {
+  return `inline-flex items-center justify-center gap-2 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secundaria disabled:opacity-50 ${variantes[variante]} ${tamanhos[tamanho]}`;
+}
+
 export function Botao({
   variante = "primario",
   tamanho = "padrao",
@@ -30,7 +35,7 @@ export function Botao({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secundaria disabled:opacity-50 ${variantes[variante]} ${tamanhos[tamanho]} ${className}`}
+      className={`${classesBotao(variante, tamanho)} ${className}`}
       {...props}
     >
       {icone}

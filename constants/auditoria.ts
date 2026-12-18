@@ -23,6 +23,9 @@ export const ACOES_AUDITORIA: OpcaoSelect[] = [
   { valor: "LOGIN_FALHOU", rotulo: "Login que falhou" },
   { valor: "LOGOUT", rotulo: "Logout" },
   { valor: "TOKEN_REUTILIZADO", rotulo: "Token reutilizado" },
+  { valor: "SOLICITAR_RECUPERACAO", rotulo: "Pedido de recuperação de senha" },
+  { valor: "REDEFINIR_SENHA", rotulo: "Senha redefinida" },
+  { valor: "ENCERRAR", rotulo: "Encerrar" },
 ];
 
 export const ENTIDADES_AUDITORIA: OpcaoSelect[] = [
@@ -46,4 +49,7 @@ export const ENTIDADES_AUDITORIA: OpcaoSelect[] = [
   { valor: "fechamento_ranking", rotulo: "Fechamento de ranking" },
   { valor: "escolaridade", rotulo: "Escolaridade" },
   { valor: "tipo_moradia", rotulo: "Tipo de moradia" },
+  { valor: "parametros", rotulo: "Parâmetros do sistema" },
+  { valor: "plano_alimentar", rotulo: "Plano alimentar" },
+  { valor: "meta_nutricional", rotulo: "Meta nutricional" },
 ];
