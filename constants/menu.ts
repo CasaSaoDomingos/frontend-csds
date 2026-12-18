@@ -52,6 +52,16 @@ export const ITENS_MENU = [
         perfis: todos
     },
     {
+        titulo: "Ranking",
+        rota: ROTAS.ranking,
+        perfis: todos
+    },
+    {
+        titulo: "Análise social",
+        rota: ROTAS.analiseSocial,
+        perfis: gestao
+    },
+    {
         titulo: "Nutrição",
         rota: ROTAS.nutricao,
         perfis: gestao
