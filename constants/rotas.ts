@@ -11,5 +11,6 @@ export const ROTAS = {
     relatos: "/relatos",
     usuarios: "/usuarios",
     parametrizacoes: "/parametrizacoes",
-    auditoria: "/auditoria"
+    auditoria: "/auditoria",
+    nutricao: "/nutricao"
 } as const;
