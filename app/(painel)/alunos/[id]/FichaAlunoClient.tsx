@@ -15,6 +15,7 @@ import { MensagemErro } from "@/components/ui/MensagemErro";
 import { HistoricoAluno } from "./HistoricoAluno";
 import { MatricularOficina } from "./_components/MatricularOficina";
 import { TransferirTurma } from "./_components/TransferirTurma";
+import { SituacaoAluno } from "./_components/SituacaoAluno";
 
 function formatarData(valor?: string | null) {
   if (!valor) return "—";
@@ -127,6 +128,9 @@ export default function PaginaFichaAluno() {
           <p className="mt-1 text-corpo-sm text-texto-secundario">
             {aluno.idade} anos • Turma: {aluno.turma?.nome ?? "Sem turma"}
             {aluno.dataIngresso ? ` • Ingresso em ${formatarData(aluno.dataIngresso)}` : ""}
+            {!aluno.ativo && aluno.dataDesligamento
+              ? ` • Desligado em ${formatarData(aluno.dataDesligamento)}`
+              : ""}
           </p>
         </div>
 
@@ -143,6 +147,17 @@ export default function PaginaFichaAluno() {
           )}
           {podeEditar && (
             <Botao onClick={() => router.push(`/alunos/${id}/editar`)}>Editar ficha</Botao>
+          )}
+          {podeEditar && (
+            <SituacaoAluno
+              criancaId={id}
+              nome={aluno.nome}
+              ativo={aluno.ativo}
+              aoAlterar={() => {
+                recarregarAluno();
+                recarregarMatriculas();
+              }}
+            />
           )}
           <Botao variante="contorno" onClick={() => router.push("/alunos")}>
             Voltar para alunos
