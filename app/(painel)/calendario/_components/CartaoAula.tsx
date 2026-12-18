@@ -16,14 +16,25 @@ type CartaoAulaProps = {
   aula: SessaoAula;
   podeEditar: boolean;
   professores: ProfessorResumo[];
+  aoEditar: () => void;
   aoRemarcar: () => void;
   aoCancelar: () => void;
+  aoExcluir: () => void;
   /** Chamado depois de trocar o professor, para a semana recarregar. */
   aoAlterar: () => void;
 };
 
 /** Uma aula na visão semanal. Coordenação e admin veem as ações das aulas agendadas. */
-export function CartaoAula({ aula, podeEditar, professores, aoRemarcar, aoCancelar, aoAlterar }: CartaoAulaProps) {
+export function CartaoAula({
+  aula,
+  podeEditar,
+  professores,
+  aoEditar,
+  aoRemarcar,
+  aoCancelar,
+  aoExcluir,
+  aoAlterar,
+}: CartaoAulaProps) {
   const status = STATUS_SESSAO[aula.status];
 
   return (
@@ -52,14 +63,22 @@ export function CartaoAula({ aula, podeEditar, professores, aoRemarcar, aoCancel
         </p>
       )}
 
+      {aula.observacao && <p className="text-corpo-sm text-texto">Obs.: {aula.observacao}</p>}
+
       {podeEditar && aula.status === "AGENDADA" && (
         <div className="flex flex-wrap gap-1.5 pt-1">
+          <Botao variante="contorno" tamanho="pequeno" onClick={aoEditar}>
+            Editar
+          </Botao>
           <Botao variante="contorno" tamanho="pequeno" onClick={aoRemarcar}>
             Remarcar
           </Botao>
           <ProfessoresSessao sessao={aula} professores={professores} aoAlterar={aoAlterar} />
           <Botao variante="perigo" tamanho="pequeno" onClick={aoCancelar}>
             Cancelar
+          </Botao>
+          <Botao variante="fantasma" tamanho="pequeno" onClick={aoExcluir}>
+            Excluir
           </Botao>
         </div>
       )}
