@@ -19,7 +19,7 @@ const numeroOuNulo = (valor: FormDataEntryValue | null) => (String(valor ?? "").
 
 /** Ano letivo, limite de faltas, categorias de oficina e regras de matrícula. */
 export function ParametrosSistema() {
-  const { dados, erro, carregando, recarregar } = useConsulta(buscarParametros);
+  const { dados, erro, carregando, recarregar } = useConsulta("parametros", buscarParametros);
   // Fica aqui, e não no formulário, porque o formulário é recriado depois de salvar.
   const [salvo, setSalvo] = useState(false);
   if (carregando && !dados) return <Carregando />;

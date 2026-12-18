@@ -99,7 +99,7 @@ Se aparecer **`CONFLICT`**, não apague o código dos outros para "resolver": pa
 
 Quando terminar a parte:
 
-1. Rode `npm run lint` e `npm run build`. Os dois têm que passar sem erro.
+1. Rode `npm run lint`, `npm run build` e `npm run typecheck`. Os três têm que passar sem erro: o GitHub roda os mesmos comandos em todo PR (check **CI**) e um PR com o check vermelho não entra.
 2. Faça `git pull origin dev` e depois `git push`.
 3. No GitHub, abra um **Pull Request** da sua branch para a `dev`. **Confira se a base é `dev`, nunca `main`.**
 4. Me avise para revisar. **Não clique em Merge**: a revisão e o merge são com a gente.

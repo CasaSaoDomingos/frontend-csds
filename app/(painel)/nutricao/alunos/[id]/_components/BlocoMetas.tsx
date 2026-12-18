@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { criarMeta, encerrarMeta, listarMetas } from "@/services/nutricao";
 import { formatarData } from "@/lib/datas";
@@ -32,8 +32,9 @@ const amanha = () => new Date(Date.now() + 86_400_000).toLocaleDateString("sv-SE
 
 /** Metas de peso ou IMC, com o progresso calculado pela API a partir da última medição. */
 export function BlocoMetas({ criancaId }: { criancaId: string }) {
-  const buscar = useCallback(() => listarMetas(criancaId), [criancaId]);
-  const { dados, erro, carregando, recarregar } = useConsulta(buscar);
+  const { dados, erro, carregando, recarregar } = useConsulta(["metas-nutricao", criancaId], () =>
+    listarMetas(criancaId),
+  );
   const [novaAberta, setNovaAberta] = useState(false);
   const [tipo, setTipo] = useState<TipoMeta>("PESO");
   const [paraEncerrar, setParaEncerrar] = useState<MetaNutricional | null>(null);

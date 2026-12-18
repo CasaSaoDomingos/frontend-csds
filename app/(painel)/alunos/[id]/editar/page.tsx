@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback } from "react";
 import { useParams } from "next/navigation";
 import { useConsulta } from "@/hooks/useConsulta";
 import { buscarAluno } from "@/services/alunos";
@@ -11,8 +10,7 @@ import { FormularioAluno } from "../../_components/FormularioAluno";
 
 function EdicaoAluno() {
   const { id } = useParams<{ id: string }>();
-  const carregar = useCallback(() => buscarAluno(id), [id]);
-  const { dados: aluno, erro, carregando } = useConsulta(carregar);
+  const { dados: aluno, erro, carregando } = useConsulta(["aluno", id], () => buscarAluno(id));
 
   if (carregando) return <Carregando />;
   if (erro || !aluno) return <MensagemErro mensagem={erro || "Aluno não encontrado."} />;

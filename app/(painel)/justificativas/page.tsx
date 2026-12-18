@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { Check, X } from "lucide-react";
 import { STATUS_JUSTIFICATIVA } from "@/constants/justificativas";
 import { useConsulta } from "@/hooks/useConsulta";
@@ -35,11 +35,10 @@ export default function PaginaJustificativas() {
   const [avaliando, setAvaliando] = useState<string | null>(null);
   const [erroAvaliar, setErroAvaliar] = useState("");
 
-  const buscar = useCallback(
+  const { dados, erro, carregando, recarregar } = useConsulta(
+    ["justificativas", status, de, ate, pagina],
     () => listarJustificativas({ status, de: de || undefined, ate: ate || undefined, pagina, limite: LIMITE }),
-    [status, de, ate, pagina],
   );
-  const { dados, erro, carregando, recarregar } = useConsulta(buscar);
 
   async function avaliar(item: Justificativa, decisao: "APROVADA" | "REJEITADA") {
     setAvaliando(item.id);

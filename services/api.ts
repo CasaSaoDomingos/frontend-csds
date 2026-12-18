@@ -41,20 +41,38 @@ async function renovar() {
     salvarTokens(dados.token, dados.refreshToken);
     return true;
 }
+// Usa a renovação em andamento ou começa uma, para todas as chamadas esperarem a mesma.
+function renovarUmaVez() {
+    renovacao ??= renovar().catch(() => false).finally(() => {
+        renovacao = null;
+    });
+    return renovacao;
+}
+// Lê a validade (exp) do token sem conferir a assinatura: serve só para renovar antes de vencer.
+function tokenVencido(token: string) {
+    try {
+        const carga = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        return typeof carga.exp === "number" && carga.exp * 1000 <= Date.now() + 10000;
+    }
+    catch {
+        return false;
+    }
+}
 // Executa a chamada, tenta renovar a sessão em caso de 401 e trata erros HTTP.
 export async function api<T>(caminho: string, opcoes: Opcoes = {}): Promise<T> {
+    const podeRenovar = !caminho.startsWith("/auth/") || caminho === "/auth/me";
+    // Com o token já vencido, renova antes de enviar: a resposta 401 apareceria
+    // como erro no console do navegador, mesmo dando certo na segunda tentativa.
+    const atual = lerToken();
+    if (podeRenovar && atual && tokenVencido(atual) && lerRefreshToken())
+        await renovarUmaVez();
     const anterior = lerToken();
     let resposta = await enviar(caminho, opcoes);
-    if (resposta.status === 401 && (!caminho.startsWith("/auth/") || caminho === "/auth/me")) {
+    if (resposta.status === 401 && podeRenovar) {
         if (lerToken() && lerToken() !== anterior)
             resposta = await enviar(caminho, opcoes);
-        else {
-            renovacao ??= renovar().catch(() => false).finally(() => {
-                renovacao = null;
-            });
-            if (await renovacao)
-                resposta = await enviar(caminho, opcoes);
-        }
+        else if (await renovarUmaVez())
+            resposta = await enviar(caminho, opcoes);
     }
     if (!resposta.ok) {
         if (resposta.status === 401 && caminho !== "/auth/login") {

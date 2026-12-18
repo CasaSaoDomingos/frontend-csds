@@ -2,31 +2,25 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Carregando } from "@/components/ui/Carregando";
 import { Cartao } from "@/components/ui/Cartao";
 import { CartaoMetrica } from "@/components/ui/CartaoMetrica";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { MensagemErro } from "@/components/ui/MensagemErro";
+import { useConsulta } from "@/hooks/useConsulta";
 import { buscarOficina } from "@/services/oficinas";
-import type { OficinaDetalhe } from "@/types/oficina";
 
 function ConteudoDetalheOficina() {
   const params = useParams<{ id: string }>();
   const id = params?.id;
 
-  const [oficina, setOficina] = useState<OficinaDetalhe | null>(null);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState("");
-
-  useEffect(() => {
-    if (!id) return;
-    buscarOficina(id)
-      .then(setOficina)
-      .catch((e: Error) => setErro(e.message))
-      .finally(() => setCarregando(false));
-  }, [id]);
+  const {
+    dados: oficina,
+    erro,
+    carregando,
+  } = useConsulta(id ? ["oficina", id] : null, () => buscarOficina(id));
 
   if (carregando) return <Carregando />;
   if (erro) return <MensagemErro mensagem={erro} />;

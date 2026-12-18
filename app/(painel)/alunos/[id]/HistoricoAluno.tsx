@@ -1,20 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useSessao } from "@/contexts/SessaoContext";
+import { useAtualizarConsultas, useConsulta } from "@/hooks/useConsulta";
 import {
   buscarRelatorioComportamentoAluno,
   criarHistoricoAluno,
   listarHistoricoAluno,
 } from "@/services/alunos";
 import { listarDominios } from "@/services/dominios";
-import type { HistoricoAluno as ItemHistorico } from "@/types/aluno";
-import type { Paginado } from "@/types/api";
-import type {
-  MediaEstrelasResumo,
-  RelatorioComportamentoAluno,
-} from "@/types/historico";
+import type { MediaEstrelasResumo } from "@/types/historico";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
@@ -82,82 +78,36 @@ export function HistoricoAluno({ criancaId }: { criancaId: string }) {
   const podeVerComportamento =
     usuario?.role === "ADMIN" || usuario?.role === "COORDENADOR";
 
+  const atualizarConsultas = useAtualizarConsultas();
   const [pagina, setPagina] = useState(1);
-  const [versao, setVersao] = useState(0);
-  const [historico, setHistorico] = useState<Paginado<ItemHistorico> | null>(null);
-  const [carregandoHistorico, setCarregandoHistorico] = useState(true);
-  const [erroHistorico, setErroHistorico] = useState("");
+  const {
+    dados: historico,
+    erro: erroHistorico,
+    carregando: carregandoHistorico,
+  } = useConsulta(["historico-aluno", criancaId, pagina], () =>
+    listarHistoricoAluno(criancaId, pagina, LIMITE_PAGINA),
+  );
 
-  const [tiposHistorico, setTiposHistorico] = useState<string[]>([]);
+  const { dados: dominios } = useConsulta("dominios", listarDominios);
+  const tiposHistorico = dominios ? extrairTiposHistorico(dominios) : [];
   const [tipo, setTipo] = useState("");
+  // Sem escolha da pessoa, já vem marcado o primeiro tipo.
+  const tipoEscolhido = tipo || tiposHistorico[0] || "";
   const [dataEvento, setDataEvento] = useState(hojeIso());
   const [descricao, setDescricao] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [erroForm, setErroForm] = useState("");
   const [sucessoForm, setSucessoForm] = useState("");
 
-  const [relatorio, setRelatorio] = useState<RelatorioComportamentoAluno | null>(null);
-  const [carregandoComportamento, setCarregandoComportamento] = useState(podeVerComportamento);
-  const [erroComportamento, setErroComportamento] = useState("");
-
-  useEffect(() => {
-    let ativo = true;
-    listarHistoricoAluno(criancaId, pagina, LIMITE_PAGINA)
-      .then((dados) => {
-        if (!ativo) return;
-        setHistorico(dados);
-        setErroHistorico("");
-      })
-      .catch((err) => {
-        if (ativo) setErroHistorico(msgErro(err, "Não foi possível carregar o histórico do aluno."));
-      })
-      .finally(() => {
-        if (ativo) setCarregandoHistorico(false);
-      });
-    return () => {
-      ativo = false;
-    };
-  }, [criancaId, pagina, versao]);
-
-  useEffect(() => {
-    let ativo = true;
-    listarDominios()
-      .then((dominios) => {
-        if (!ativo) return;
-        const lista = extrairTiposHistorico(dominios);
-        setTiposHistorico(lista);
-        setTipo((atual) => atual || lista[0] || "");
-      })
-      .catch(() => {
-        if (ativo) setTiposHistorico([]);
-      });
-    return () => {
-      ativo = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!podeVerComportamento) return;
-    let ativo = true;
-    buscarRelatorioComportamentoAluno(criancaId)
-      .then((dados) => {
-        if (!ativo) return;
-        setRelatorio(dados);
-        setErroComportamento("");
-      })
-      .catch((err) => {
-        if (ativo) setErroComportamento(msgErro(err, "Não foi possível carregar o resumo de comportamento."));
-      })
-      .finally(() => {
-        if (ativo) setCarregandoComportamento(false);
-      });
-    return () => {
-      ativo = false;
-    };
-  }, [criancaId, podeVerComportamento]);
+  const {
+    dados: relatorio,
+    erro: erroComportamento,
+    carregando: carregandoComportamento,
+  } = useConsulta(podeVerComportamento ? ["comportamento-aluno", criancaId] : null, () =>
+    buscarRelatorioComportamentoAluno(criancaId),
+  );
 
   function irParaPagina(novaPagina: number) {
-    setCarregandoHistorico(true);
     setPagina(novaPagina);
   }
 
@@ -167,20 +117,19 @@ export function HistoricoAluno({ criancaId }: { criancaId: string }) {
     setSucessoForm("");
 
     const descricaoLimpa = descricao.trim();
-    if (!tipo) return setErroForm("Selecione o tipo do registro.");
+    if (!tipoEscolhido) return setErroForm("Selecione o tipo do registro.");
     if (!dataEvento) return setErroForm("Informe a data do evento.");
     if (dataEvento > hojeIso()) return setErroForm("A data do evento não pode ser no futuro.");
     if (descricaoLimpa.length < 3) return setErroForm("A descrição deve ter pelo menos 3 caracteres.");
 
     setSalvando(true);
     try {
-      await criarHistoricoAluno(criancaId, { tipo, descricao: descricaoLimpa, dataEvento });
+      await criarHistoricoAluno(criancaId, { tipo: tipoEscolhido, descricao: descricaoLimpa, dataEvento });
       setDescricao("");
       setDataEvento(hojeIso());
       setSucessoForm("Registro adicionado ao histórico.");
-      setCarregandoHistorico(true);
-      if (pagina !== 1) setPagina(1);
-      else setVersao((v) => v + 1);
+      setPagina(1);
+      void atualizarConsultas("historico-aluno");
     } catch (err) {
       setErroForm(msgErro(err, "Não foi possível salvar o registro no histórico."));
     } finally {
@@ -319,7 +268,7 @@ export function HistoricoAluno({ criancaId }: { criancaId: string }) {
               </label>
               <select
                 id="historico-tipo"
-                value={tipo}
+                value={tipoEscolhido}
                 onChange={(e) => setTipo(e.target.value)}
                 required
                 className={CLASSE_CAMPO}

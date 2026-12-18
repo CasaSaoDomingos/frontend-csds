@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { formatarData } from "@/lib/datas";
 import { formatarNumero } from "@/lib/numeros";
@@ -15,11 +15,9 @@ const LIMITE = 5;
 /** Notas e observações das aulas desta criança. O professor vê só as que ele registrou. */
 export function RegistrosAulaAluno({ criancaId }: { criancaId: string }) {
   const [pagina, setPagina] = useState(1);
-  const buscar = useCallback(
-    () => listarRegistrosAula({ criancaId, pagina, limite: LIMITE }),
-    [criancaId, pagina],
+  const { dados, erro } = useConsulta(["registros-aula", criancaId, pagina], () =>
+    listarRegistrosAula({ criancaId, pagina, limite: LIMITE }),
   );
-  const { dados, erro } = useConsulta(buscar);
 
   return (
     <Cartao titulo="Notas e observações das aulas">

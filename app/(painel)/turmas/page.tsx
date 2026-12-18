@@ -13,7 +13,7 @@ import { Carregando } from "@/components/ui/Carregando";
 import type { Turma } from "@/types/turma";
 
 export default function Turmas() {
-  const { dados, erro, carregando, recarregar } = useConsulta(listarTurmas);
+  const { dados, erro, carregando, recarregar } = useConsulta("turmas", listarTurmas);
   const [editando, setEditando] = useState<Turma | null>(null);
   const [aberto, setAberto] = useState(false);
   const [falha, setFalha] = useState("");

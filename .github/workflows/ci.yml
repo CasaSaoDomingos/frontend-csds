@@ -1,0 +1,45 @@
+# Roda em todo PR e push para dev e main: o código precisa passar no lint, compilar e não ter erro de tipo.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+# Um push novo no mesmo PR cancela a verificação antiga, que ficou desatualizada.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Lint, build e tipos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # O build só precisa saber o endereço da API; nenhuma chamada é feita durante a compilação.
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:3333
+
+      # Depois do build, porque usa os tipos que o Next gera em .next/types.
+      - name: Tipos
+        run: npm run typecheck
