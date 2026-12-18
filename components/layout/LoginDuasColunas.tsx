@@ -1,7 +1,9 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { INSTITUICAO, LOGIN } from "@/constants/institucional";
 import { Logo } from "@/components/layout/Logo";
+import { classesBotao } from "@/components/ui/Botao";
 import { NumerosLogin } from "@/components/layout/NumerosLogin";
 import { Sobretitulo } from "@/components/ui/Sobretitulo";
 
@@ -30,7 +32,13 @@ export function LoginDuasColunas({ children }: { children: ReactNode }) {
         </div>
         <p className="relative text-corpo-sm text-superficie/50">© 2026 Casa São Domingos Sávio</p>
       </section>
-      <section className="flex items-center justify-center p-6">{children}</section>
+      <section className="flex flex-col gap-6 p-6 lg:p-8">
+        <Link href="/" className={`self-start ${classesBotao("contorno", "pequeno")}`}>
+          <ArrowLeft size={16} aria-hidden />
+          Voltar para o site
+        </Link>
+        <div className="flex flex-1 items-center justify-center">{children}</div>
+      </section>
     </main>
   );
 }
