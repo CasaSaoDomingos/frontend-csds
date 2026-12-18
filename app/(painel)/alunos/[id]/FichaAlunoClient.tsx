@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSessao } from "@/contexts/SessaoContext";
 import { useConsulta } from "@/hooks/useConsulta";
-import { buscarAluno, listarMatriculasAluno } from "@/services/alunos";
+import { buscarAluno, listarMatriculasAluno, listarTransferenciasAluno } from "@/services/alunos";
 import { formatarTelefone } from "@/lib/telefone";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
@@ -14,6 +14,7 @@ import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { HistoricoAluno } from "./HistoricoAluno";
 import { MatricularOficina } from "./_components/MatricularOficina";
+import { TransferirTurma } from "./_components/TransferirTurma";
 
 function formatarData(valor?: string | null) {
   if (!valor) return "—";
@@ -67,12 +68,16 @@ export default function PaginaFichaAluno() {
 
   const carregarFicha = useCallback(() => buscarAluno(id), [id]);
   const carregarMatriculas = useCallback(() => listarMatriculasAluno(id), [id]);
+  const carregarTransferencias = useCallback(() => listarTransferenciasAluno(id), [id]);
 
   const {
     dados: aluno,
     erro: erroAluno,
     carregando: carregandoAluno,
+    recarregar: recarregarAluno,
   } = useConsulta(carregarFicha);
+  const { dados: transferencias, recarregar: recarregarTransferencias } =
+    useConsulta(carregarTransferencias);
   const { dados: matriculas, recarregar: recarregarMatriculas } = useConsulta(carregarMatriculas);
 
   if (carregandoAluno) return <Carregando />;
@@ -126,6 +131,16 @@ export default function PaginaFichaAluno() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          {podeEditar && aluno.ativo && (
+            <TransferirTurma
+              criancaId={id}
+              turmaAtualId={aluno.turma?.id ?? aluno.turmaId ?? null}
+              aoTransferir={() => {
+                recarregarAluno();
+                recarregarTransferencias();
+              }}
+            />
+          )}
           {podeEditar && (
             <Botao onClick={() => router.push(`/alunos/${id}/editar`)}>Editar ficha</Botao>
           )}
@@ -399,6 +414,27 @@ export default function PaginaFichaAluno() {
                   </div>
                 ))}
               </div>
+            )}
+          </Cartao>
+
+          <Cartao titulo="Transferências de turma">
+            {!transferencias || transferencias.length === 0 ? (
+              <EstadoVazio mensagem="O aluno nunca mudou de turma." />
+            ) : (
+              <ul className="divide-y divide-divisor">
+                {transferencias.map((item) => (
+                  <li key={item.id} className="py-3 first:pt-0 last:pb-0">
+                    <p className="font-bold text-texto">
+                      {item.deTurma?.nome ?? "Sem turma"} → {item.paraTurma?.nome ?? "Sem turma"}
+                    </p>
+                    <p className="text-corpo-sm text-texto-secundario">
+                      {formatarData(item.createdAt)}
+                      {item.alteradoPor ? ` • por ${item.alteradoPor.nome}` : ""}
+                    </p>
+                    {item.motivo && <p className="mt-1 text-corpo-sm text-texto">{item.motivo}</p>}
+                  </li>
+                ))}
+              </ul>
             )}
           </Cartao>
 

@@ -7,6 +7,8 @@ import type {
   FiltrosAlunos,
   HistoricoAluno,
   MatriculaAluno,
+  TransferenciaTurma,
+  TransferirTurmaInput,
 } from "@/types/aluno";
 import type {
   CriarHistoricoInput,
@@ -80,3 +82,13 @@ export const listarMatriculasAluno = (criancaId: string, page = 1, limit = 50) =
   api<Paginado<MatriculaAluno>>(
     `/matriculas${montarQuery({ criancaId, page, limit })}`,
   );
+
+export const listarTransferenciasAluno = (id: string) =>
+  api<TransferenciaTurma[]>(`/criancas/${id}/transferencias`);
+
+/** Muda a criança de turma. A API guarda a transferência e registra na auditoria. */
+export const transferirAluno = (id: string, body: TransferirTurmaInput) =>
+  api<{ message: string; transferencia: TransferenciaTurma }>(`/criancas/${id}/transferencias`, {
+    method: "POST",
+    body,
+  });
