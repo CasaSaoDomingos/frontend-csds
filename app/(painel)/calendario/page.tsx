@@ -36,6 +36,8 @@ import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { Input } from "@/components/ui/Input";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { Modal } from "@/components/ui/Modal";
+import { AulaAvulsa } from "./_components/AulaAvulsa";
+import { ProfessoresSessao } from "./_components/ProfessoresSessao";
 import { Select } from "@/components/ui/Select";
 import { Tabela, type ColunaTabela } from "@/components/ui/Tabela";
 
@@ -646,6 +648,12 @@ export default function CalendarioPage() {
             <Botao variante="contorno" onClick={abrirModalGerar}>
               Gerar aulas
             </Botao>
+            <AulaAvulsa
+              oficinas={oficinas}
+              turmas={turmas}
+              professores={professores}
+              aoCriar={() => setChaveRecargaSessoes((c) => c + 1)}
+            />
             {abaAtiva === "HORARIOS" && (
               <Botao onClick={() => abrirModalHorario()}>Novo horário</Botao>
             )}
@@ -844,6 +852,11 @@ export default function CalendarioPage() {
                                 >
                                   Remarcar
                                 </Botao>
+                                <ProfessoresSessao
+                                  sessao={aula}
+                                  professores={professores}
+                                  aoAlterar={() => setChaveRecargaSessoes((c) => c + 1)}
+                                />
                                 <Botao
                                   variante="perigo"
                                   tamanho="pequeno"

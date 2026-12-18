@@ -95,3 +95,14 @@ export type OpcaoSimples = {
   id: string;
   nome: string;
 };
+
+/** Aula fora da grade (POST /sessoes): reposição, evento, aula extra. */
+export type CriarSessaoAvulsaPayload = {
+  oficinaId: string;
+  turmaId: string;
+  data: string;
+  horaInicio: string;
+  horaFim: string;
+  professorIds: string[];
+  observacao?: string;
+};
