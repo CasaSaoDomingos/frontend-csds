@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { redefinirSenha } from "@/services/auth";
-import { Botao } from "@/components/ui/Botao";
+import { Botao, classesBotao } from "@/components/ui/Botao";
 import { Input } from "@/components/ui/Input";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 
@@ -36,14 +36,14 @@ export function FormularioRedefinirSenha() {
     }
   }
 
-  const cartao = "grid w-full max-w-md gap-4 rounded-cartao bg-superficie p-8 shadow-suave";
+  const cartao = "flex w-full max-w-110 flex-col gap-6 rounded-cartao bg-superficie p-10 shadow-suave";
 
   if (!token) {
     return (
       <div className={cartao}>
         <h2 className="text-titulo-pagina text-texto">Link inválido</h2>
         <p className="text-corpo text-texto-secundario">Abra o link completo que chegou no seu e-mail, ou peça um novo.</p>
-        <Link href="/esqueci-senha" className="text-corpo-sm font-bold text-secundaria hover:underline">
+        <Link href="/esqueci-senha" className={classesBotao("fantasma", "pequeno")}>
           Pedir um novo link
         </Link>
       </div>
@@ -57,7 +57,7 @@ export function FormularioRedefinirSenha() {
         <p role="status" className="text-corpo text-texto">
           {concluido}
         </p>
-        <Link href="/login" className="text-corpo-sm font-bold text-secundaria hover:underline">
+        <Link href="/login" className={classesBotao("fantasma", "pequeno")}>
           Ir para o login
         </Link>
       </div>
@@ -82,7 +82,7 @@ export function FormularioRedefinirSenha() {
       <Botao type="submit" disabled={enviando}>
         {enviando ? "Salvando..." : "Salvar nova senha"}
       </Botao>
-      <Link href="/esqueci-senha" className="text-corpo-sm font-bold text-secundaria hover:underline">
+      <Link href="/esqueci-senha" className={classesBotao("fantasma", "pequeno")}>
         Pedir um novo link
       </Link>
     </form>

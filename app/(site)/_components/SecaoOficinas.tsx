@@ -1,14 +1,19 @@
-import { OFICINAS_INSTITUCIONAIS } from "@/constants/institucional";
-import { Secao } from "./Secao";
+import { OFICINAS_SITE } from "@/constants/institucional";
 import { CartaoInformativo } from "./CartaoInformativo";
-import { IconeInformativo } from "./IconeInformativo";
+import { Secao } from "./Secao";
 
 export function SecaoOficinas() {
   return (
-    <Secao id="oficinas" sobretitulo="Oficinas" titulo="Atividades que despertam talentos">
-      <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {OFICINAS_INSTITUCIONAIS.map((oficina) => (
-          <CartaoInformativo key={oficina.titulo} titulo={oficina.titulo} descricao={oficina.descricao} icone={<IconeInformativo nome={oficina.icone} />} />
+    <Secao
+      id="oficinas"
+      fundo="fundo"
+      sobretitulo="Oficinas"
+      titulo="Atividades que despertam talentos"
+      descricao="Durante a semana, as crianças participam de oficinas escolhidas com a família e a coordenação."
+    >
+      <ul className="grid w-full gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {OFICINAS_SITE.map((oficina) => (
+          <CartaoInformativo key={oficina.titulo} {...oficina} />
         ))}
       </ul>
     </Secao>
