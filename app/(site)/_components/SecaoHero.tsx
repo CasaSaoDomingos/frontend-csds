@@ -1,9 +1,16 @@
+import Image from "next/image";
 import { Heart } from "lucide-react";
 import { INSTITUICAO } from "@/constants/institucional";
 import { classesBotao } from "@/components/ui/Botao";
 import { Sobretitulo } from "@/components/ui/Sobretitulo";
-import { IlustracaoHero } from "./IlustracaoHero";
 import { CONTEUDO_SITE, FAIXA_SITE } from "./largura";
+
+/**
+ * Foto provisória do banco gratuito Unsplash (licença Unsplash), de Bárbara Fróes:
+ * https://unsplash.com/photos/Yhsdub0hV1A. Não é uma criança da Casa; trocar por uma foto
+ * das oficinas autorizada pelas famílias (LGPD).
+ */
+const FOTO_HERO = "https://images.unsplash.com/photo-1609174112693-52fdcebffd89?auto=format&fit=crop&w=1120&h=880&q=80";
 
 export function SecaoHero() {
   return (
@@ -23,9 +30,15 @@ export function SecaoHero() {
             </a>
           </div>
         </div>
-        {/* Ilustração provisória: só usar foto das crianças com autorização das famílias (LGPD). */}
-        <div className="overflow-hidden rounded-cartao">
-          <IlustracaoHero />
+        <div className="relative aspect-14/11 w-full overflow-hidden rounded-cartao bg-azul-suave">
+          <Image
+            src={FOTO_HERO}
+            alt="Menina de costas pintando em um ateliê cheio de tintas e pincéis"
+            fill
+            sizes="(min-width: 1280px) 560px, (min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+            preload
+          />
         </div>
       </div>
     </section>
