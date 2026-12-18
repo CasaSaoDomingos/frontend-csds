@@ -13,6 +13,7 @@ import { Cartao } from "@/components/ui/Cartao";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { HistoricoAluno } from "./HistoricoAluno";
+import { MatricularOficina } from "./_components/MatricularOficina";
 
 function formatarData(valor?: string | null) {
   if (!valor) return "—";
@@ -43,6 +44,12 @@ function simOuNao(valor?: boolean) {
   return valor ? "Sim" : "Não";
 }
 
+const ROTULO_STATUS_MATRICULA: Record<string, string> = {
+  ATIVA: "Ativa",
+  PAUSADA: "Pausada",
+  ENCERRADA: "Encerrada",
+};
+
 function varianteStatusMatricula(status: string) {
   if (status === "ATIVA") return "sucesso" as const;
   if (status === "CONCLUIDA") return "info" as const;
@@ -66,7 +73,7 @@ export default function PaginaFichaAluno() {
     erro: erroAluno,
     carregando: carregandoAluno,
   } = useConsulta(carregarFicha);
-  const { dados: matriculas } = useConsulta(carregarMatriculas);
+  const { dados: matriculas, recarregar: recarregarMatriculas } = useConsulta(carregarMatriculas);
 
   if (carregandoAluno) return <Carregando />;
   if (erroAluno || !aluno) {
@@ -395,7 +402,20 @@ export default function PaginaFichaAluno() {
             )}
           </Cartao>
 
-          <Cartao titulo="Oficinas matriculadas">
+          <Cartao
+            titulo="Oficinas matriculadas"
+            acao={
+              podeEditar && aluno.ativo ? (
+                <MatricularOficina
+                  criancaId={id}
+                  oficinasDaCrianca={(matriculas?.data ?? [])
+                    .filter((mat) => mat.status !== "ENCERRADA")
+                    .map((mat) => mat.oficina.id)}
+                  aoMatricular={recarregarMatriculas}
+                />
+              ) : undefined
+            }
+          >
             {!matriculas || matriculas.data.length === 0 ? (
               <EstadoVazio mensagem="O aluno não está matriculado em nenhuma oficina." />
             ) : (
@@ -415,7 +435,7 @@ export default function PaginaFichaAluno() {
                       </p>
                     </div>
                     <Badge variante={varianteStatusMatricula(mat.status)}>
-                      {mat.status}
+                      {ROTULO_STATUS_MATRICULA[mat.status] ?? mat.status}
                     </Badge>
                   </li>
                 ))}
