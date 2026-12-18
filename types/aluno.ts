@@ -8,9 +8,9 @@ export type VinculoResponsavel = {
   responsavel: {
     id: string;
     nome: string;
-    cpf?: string | null;
-    telefone?: string | null;
+    celular: string;
     email?: string | null;
+    endereco?: string | null;
   };
 };
 
