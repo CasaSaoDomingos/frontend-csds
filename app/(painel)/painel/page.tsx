@@ -10,7 +10,7 @@ import { MensagemErro } from "@/components/ui/MensagemErro";
 export default function Painel() {
   const { dados, erro, carregando } = useConsulta("dashboard", buscarDashboard);
   return (
-    <section className="grid gap-4">
+    <section className="grid gap-6">
       <h1 className="text-titulo-pagina">Painel gerencial</h1>
       {carregando ? <Carregando /> : erro ? <MensagemErro mensagem={erro} /> : !dados ? (
         <p>Sem dados.</p>

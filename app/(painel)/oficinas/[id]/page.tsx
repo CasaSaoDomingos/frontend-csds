@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense } from "react";
+import { CirclePause, UserCheck, UserX } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Carregando } from "@/components/ui/Carregando";
 import { Cartao } from "@/components/ui/Cartao";
 import { CartaoMetrica } from "@/components/ui/CartaoMetrica";
+import { GradeDeCartoes } from "@/components/ui/GradeDeCartoes";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { useConsulta } from "@/hooks/useConsulta";
@@ -68,11 +70,11 @@ function ConteudoDetalheOficina() {
         </Cartao>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        <CartaoMetrica titulo="Matrículas ativas" valor={ativas} cor="verde" />
-        <CartaoMetrica titulo="Matrículas pausadas" valor={pausadas} cor="ambar" />
-        <CartaoMetrica titulo="Matrículas encerradas" valor={encerradas} cor="coral" />
-      </section>
+      <GradeDeCartoes rotulo="Matrículas da oficina">
+        <CartaoMetrica titulo="Matrículas ativas" valor={ativas} cor="verde" icone={<UserCheck size={20} aria-hidden />} />
+        <CartaoMetrica titulo="Matrículas pausadas" valor={pausadas} cor="ambar" icone={<CirclePause size={20} aria-hidden />} />
+        <CartaoMetrica titulo="Matrículas encerradas" valor={encerradas} cor="coral" icone={<UserX size={20} aria-hidden />} />
+      </GradeDeCartoes>
 
       <Cartao>
         <h2 className="mb-3 text-titulo-cartao font-semibold text-texto">
