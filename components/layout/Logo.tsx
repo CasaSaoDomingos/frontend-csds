@@ -17,15 +17,18 @@ type LogoProps = {
   fundo?: "claro" | "escuro";
 };
 
-/** Logo da Casa (emblema + nome), igual ao componente "Logo" do Figma. */
+/**
+ * Logo da Casa (emblema + nome), igual ao componente "Logo" do Figma: emblema de 40px,
+ * nome em 16px (marrom histórico no fundo claro, branco no escuro) e o subtítulo em 12px.
+ */
 export function Logo({ fundo = "claro" }: LogoProps) {
   const escuro = fundo === "escuro";
   return (
     <span className="flex items-center gap-3">
-      <Emblema />
+      <Emblema className="size-10" />
       <span className="flex flex-col">
-        <span className={`text-corpo font-bold sm:whitespace-nowrap sm:text-titulo-cartao ${escuro ? "text-superficie" : "text-texto"}`}>{INSTITUICAO.nome}</span>
-        <span className={`hidden text-corpo-sm sm:block ${escuro ? "text-superficie/70" : "text-texto-secundario"}`}>{INSTITUICAO.subtituloLogo}</span>
+        <span className={`text-corpo font-bold sm:whitespace-nowrap ${escuro ? "text-superficie" : "text-marrom-historico"}`}>{INSTITUICAO.nome}</span>
+        <span className={`text-legenda font-semibold whitespace-nowrap ${escuro ? "text-superficie/72" : "text-texto-secundario"}`}>{INSTITUICAO.subtituloLogo}</span>
       </span>
     </span>
   );
