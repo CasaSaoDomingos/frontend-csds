@@ -11,6 +11,7 @@ import { Tabela, type ColunaTabela } from "@/components/ui/Tabela";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { Carregando } from "@/components/ui/Carregando";
 import type { Dominio } from "@/types/dominio";
+import { ParametrosSistema } from "./_components/ParametrosSistema";
 
 export default function Parametrizacoes() {
   const { dados, erro, carregando, recarregar } = useConsulta(listarDominios);
@@ -61,6 +62,8 @@ export default function Parametrizacoes() {
   return (
     <section className="grid gap-4">
       <h1 className="text-titulo-pagina">Parametrizações</h1>
+      <ParametrosSistema />
+      <h2 className="text-titulo-cartao">Opções das listas</h2>
       <p>As marcações entram no cálculo do índice de vulnerabilidade social.</p>
       <div className="max-w-sm">
         <Select label="Categoria" value={tipo} onChange={(evento) => { setTipo(evento.target.value); setItem(null); setFalha(""); }} opcoes={[
