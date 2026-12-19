@@ -5,6 +5,7 @@ import { FileDown } from "lucide-react";
 import { useSessao } from "@/contexts/SessaoContext";
 import { formatarData, formatarDataHora } from "@/lib/datas";
 import { exportarPdf } from "@/lib/pdf";
+import { formatarTelefone } from "@/lib/telefone";
 import {
   buscarRelato,
   registrarContatoRelato,
@@ -17,6 +18,8 @@ import { Carregando } from "@/components/ui/Carregando";
 import { Cartao } from "@/components/ui/Cartao";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { ROTAS } from "@/constants/rotas";
+import { ROTULO_PARENTESCO } from "@/constants/responsaveis";
+import type { Parentesco } from "@/types/responsavel";
 import { destinoDoMenu } from "@/hooks/useVoltar";
 import { BotaoVoltar } from "@/components/layout/BotaoVoltar";
 import { rotuloStatus, varianteStatus } from "../_components/statusRelato";
@@ -282,10 +285,12 @@ export function DetalheRelatoClient({ relatoId }: DetalheRelatoClientProps) {
                       <div>
                         <p className="font-bold text-texto">
                           {contato.nome ?? "Responsável"}
-                          {contato.parentesco ? ` (${contato.parentesco})` : ""}
+                          {contato.parentesco
+                            ? ` (${ROTULO_PARENTESCO[contato.parentesco as Parentesco] ?? contato.parentesco})`
+                            : ""}
                         </p>
                         <p className="text-corpo-sm text-texto-secundario">
-                          {numero || "Telefone não informado"}
+                          {formatarTelefone(numero) || "Telefone não informado"}
                         </p>
                       </div>
 

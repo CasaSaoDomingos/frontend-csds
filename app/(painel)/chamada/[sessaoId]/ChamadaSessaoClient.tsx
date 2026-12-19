@@ -281,7 +281,18 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
     );
   }
 
-  const { sessao, resumo, presencas } = chamada;
+  const { sessao, presencas } = chamada;
+  // Os contadores acompanham as marcações da tela, antes mesmo de salvar.
+  const marcacoesAtuais = presencas.map(
+    (item) => marcacoes[item.crianca.id] ?? { status: item.status, comportamento: item.comportamento },
+  );
+  const resumo = {
+    total: presencas.length,
+    presentes: marcacoesAtuais.filter((m) => m.status === "PRESENTE").length,
+    faltas: marcacoesAtuais.filter((m) => m.status === "FALTOU").length,
+    pendentes: marcacoesAtuais.filter((m) => m.status === "PENDENTE").length,
+    semAvaliacao: marcacoesAtuais.filter((m) => m.status === "PRESENTE" && m.comportamento == null).length,
+  };
 
   return (
     <div className="space-y-6">

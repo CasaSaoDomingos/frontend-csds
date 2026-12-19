@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Printer } from "lucide-react";
 import { useSessao } from "@/contexts/SessaoContext";
-import { useConsulta } from "@/hooks/useConsulta";
+import { useAtualizarConsultas, useConsulta } from "@/hooks/useConsulta";
 import { buscarAluno, listarMatriculasAluno, listarTransferenciasAluno } from "@/services/alunos";
 import { formatarTelefone } from "@/lib/telefone";
 import { formatarDataHora } from "@/lib/datas";
@@ -76,6 +76,7 @@ export default function PaginaFichaAluno() {
   const [aba, setAba] = useState<"ficha" | "historico">("ficha");
   // O PDF da ficha leva a página sem o menu, os botões e as abas.
   const refFicha = useRef<HTMLDivElement>(null);
+  const atualizarConsultas = useAtualizarConsultas();
 
   const {
     dados: aluno,
@@ -176,6 +177,8 @@ export default function PaginaFichaAluno() {
               aoAlterar={() => {
                 recarregarAluno();
                 recarregarMatriculas();
+                // A API grava o desligamento ou o retorno no histórico, e a lista mostra a situação.
+                void atualizarConsultas("historico-aluno", "alunos");
               }}
             />
           )}
