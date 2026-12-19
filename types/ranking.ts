@@ -55,6 +55,15 @@ export type FechamentoResumo = {
   totalColocados: number;
 };
 
+/** Se o período pode ser fechado agora e, se não puder, por quê (mesmas regras do fechamento). */
+export type SituacaoFechamento = {
+  tipo: "mensal" | "anual";
+  ano: number;
+  mes: number | null;
+  podeFechar: boolean;
+  motivo: string | null;
+};
+
 export type Fechamento = Omit<FechamentoResumo, "totalColocados"> & {
   reabertoPor: string | null;
   motivoReabertura: string | null;

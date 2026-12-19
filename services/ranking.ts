@@ -1,6 +1,6 @@
 import { api } from "@/services/api";
 import type { Paginado } from "@/types/api";
-import type { Fechamento, FechamentoResumo, Ranking } from "@/types/ranking";
+import type { Fechamento, FechamentoResumo, Ranking, SituacaoFechamento } from "@/types/ranking";
 
 type FiltrosRanking = { ano: number; mes?: number; dia?: number; turmaId?: string };
 
@@ -19,6 +19,13 @@ export function listarFechamentos(ano: number, page = 1) {
 
 export function buscarFechamento(id: string) {
   return api<Fechamento>(`/rankings/comportamento/fechamentos/${id}`);
+}
+
+/** Pergunta antes de fechar: a tela mostra o motivo em vez de mandar um pedido que seria recusado. */
+export function buscarSituacaoFechamento(ano: number, mes?: number) {
+  const params = new URLSearchParams({ ano: String(ano) });
+  if (mes) params.set("mes", String(mes));
+  return api<SituacaoFechamento>(`/rankings/comportamento/fechamentos/situacao?${params}`);
 }
 
 /** Tira a "foto oficial" do período. Só funciona depois que o período terminou. */

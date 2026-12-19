@@ -4,7 +4,8 @@ import { useState } from "react";
 import { FileDown, Lock } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { useSessao } from "@/contexts/SessaoContext";
-import { buscarRanking, fecharPeriodo } from "@/services/ranking";
+import { buscarRanking, buscarSituacaoFechamento, fecharPeriodo } from "@/services/ranking";
+import type { SituacaoFechamento } from "@/types/ranking";
 import { listarTurmas } from "@/services/turmas";
 import { exportarPdf } from "@/lib/pdf";
 import { formatarDataHora, paraIsoLocal } from "@/lib/datas";
@@ -60,6 +61,19 @@ export default function RankingPage() {
   const { dados: turmas } = useConsulta("turmas", listarTurmas);
 
   const [confirmando, setConfirmando] = useState(false);
+  // Ao abrir a confirmação, pergunta à API se o período pode ser fechado (e, se não, por quê).
+  const [situacao, setSituacao] = useState<{ dados: SituacaoFechamento | null; erro: string } | null>(null);
+
+  async function abrirConfirmacao() {
+    setFalha("");
+    setSituacao(null);
+    setConfirmando(true);
+    try {
+      setSituacao({ dados: await buscarSituacaoFechamento(ano, mesFiltro), erro: "" });
+    } catch (e) {
+      setSituacao({ dados: null, erro: e instanceof Error ? e.message : "Não foi possível verificar o período." });
+    }
+  }
   const [falha, setFalha] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [versaoFechamentos, setVersaoFechamentos] = useState(0);
@@ -97,7 +111,7 @@ export default function RankingPage() {
         <div className="flex flex-wrap gap-2">
           {/* Não existe fechamento de um dia: o diário é só para acompanhar. */}
           {gestao && !diario && (
-            <Botao variante="contorno" icone={<Lock size={20} aria-hidden />} onClick={() => { setFalha(""); setConfirmando(true); }}>
+            <Botao variante="contorno" icone={<Lock size={20} aria-hidden />} onClick={() => void abrirConfirmacao()}>
               Fechar período
             </Botao>
           )}
@@ -227,18 +241,35 @@ export default function RankingPage() {
 
       <Modal aberto={confirmando} aoFechar={() => setConfirmando(false)} titulo="Fechar período">
         <div className="grid gap-4">
-          <p className="text-corpo text-texto">
-            Fechar o ranking de <strong>{periodo}</strong>? O resultado vira oficial e não muda mais. Só é possível
-            depois que o período terminou.
-          </p>
+          {!situacao ? (
+            <Carregando mensagem="Verificando o período..." />
+          ) : situacao.erro ? (
+            <MensagemErro mensagem={situacao.erro} />
+          ) : situacao.dados?.podeFechar ? (
+            <p className="text-corpo text-texto">
+              Fechar o ranking de <strong>{periodo}</strong>? O resultado vira oficial e não muda mais.
+            </p>
+          ) : (
+            <p className="text-corpo text-texto">
+              O ranking de <strong>{periodo}</strong> não pode ser fechado agora. {situacao.dados?.motivo}
+            </p>
+          )}
           {falha && <MensagemErro mensagem={falha} />}
           <div className="flex justify-end gap-2">
-            <Botao variante="contorno" onClick={() => setConfirmando(false)} disabled={ocupado}>
-              Cancelar
-            </Botao>
-            <Botao onClick={fechar} disabled={ocupado}>
-              {ocupado ? "Fechando..." : "Fechar período"}
-            </Botao>
+            {situacao?.dados?.podeFechar ? (
+              <>
+                <Botao variante="contorno" onClick={() => setConfirmando(false)} disabled={ocupado}>
+                  Cancelar
+                </Botao>
+                <Botao onClick={fechar} disabled={ocupado}>
+                  {ocupado ? "Fechando..." : "Fechar período"}
+                </Botao>
+              </>
+            ) : (
+              <Botao variante="contorno" onClick={() => setConfirmando(false)}>
+                Entendi
+              </Botao>
+            )}
           </div>
         </div>
       </Modal>
