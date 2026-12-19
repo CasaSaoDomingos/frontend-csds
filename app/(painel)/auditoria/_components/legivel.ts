@@ -269,3 +269,39 @@ export function alteracoesLegiveis(
       : `${formatarValor(campo, alteracao.de, nomes)} → ${formatarValor(campo, alteracao.para, nomes)}`,
   }));
 }
+
+const UUID_NO_TEXTO = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+const minusculo = (valor: string) => (VALORES[valor] ?? valor).toLocaleLowerCase("pt-BR");
+const decimal = (inteiro: string, fracao: string) => `${inteiro},${fracao}`;
+
+/**
+ * Descrições gravadas antes desta versão traziam códigos ("histórico da criança 7051b706-..."),
+ * datas no formato do banco e valores em maiúsculas. Aqui viram nomes e palavras comuns; as
+ * descrições novas já chegam legíveis e passam sem mudança.
+ */
+export function descricaoLegivel(descricao: string, nomes: Record<string, string>): string {
+  return descricao
+    .replace(
+      "Um refresh token já usado foi reapresentado. As sessões deste login foram encerradas.",
+      "Um acesso antigo deste login foi usado de novo. Por segurança, as sessões abertas foram encerradas.",
+    )
+    .replace("a justificativa voltou para PENDENTE", "a justificativa voltou a aguardar a avaliação da coordenação")
+    .replace(/encerrada como ([A-Z_]+)/, (_, situacao: string) => `encerrada como ${minusculo(situacao)}`)
+    .replace(/vinculado \(([A-Z_]+)(, principal)?\)/, (_, parentesco: string, principal?: string) =>
+      `vinculado (${minusculo(parentesco)}${principal ? ", contato principal" : ""})`)
+    .replace(/\((ADMIN|COORDENADOR|PROFESSOR)\)/, (_, perfil: string) => `(${minusculo(perfil)})`)
+    .replace(/Horário semanal: dia (\d)/, (_, dia: string) => `Horário semanal: ${nomeDiaSemana(Number(dia)).toLocaleLowerCase("pt-BR")}`)
+    .replace(/IMC caiu de (\d+)\.(\d+) para (\d+)\.(\d+)/, (_, a: string, b: string, c: string, d: string) =>
+      `IMC caiu de ${decimal(a, b)} para ${decimal(c, d)}`)
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, "$3/$2/$1")
+    // "Sessão" era o nome interno da aula. As sessões de login ("sessões abertas") não mudam.
+    .replace(/sessão\(ões\) gerada\(s\)/, "aula(s) gerada(s)")
+    .replace(/sessão\(ões\) futura\(s\)/, "aula(s) futura(s)")
+    .replace(/^Sessão avulsa/, "Aula avulsa")
+    .replace(/^Sessão de /, "Aula de ")
+    .replace(/Sessões (futuras )?removidas/, (_, futuras?: string) => `Aulas ${futuras ?? ""}removidas`)
+    .replace(" na sessão ", " na aula ")
+    .replace("professores da sessão", "professores da aula")
+    .replace(/\(presença ([0-9a-f-]{36})\)/i, "($1)")
+    .replace(UUID_NO_TEXTO, (id) => nomes[id.toLowerCase()] ?? "registro removido");
+}

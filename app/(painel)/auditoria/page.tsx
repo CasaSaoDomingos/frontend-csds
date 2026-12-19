@@ -15,7 +15,7 @@ import { Paginacao } from "@/components/ui/Paginacao";
 import { Carregando } from "@/components/ui/Carregando";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import type { Auditoria as RegistroAuditoria } from "@/types/auditoria";
-import { alteracoesLegiveis } from "./_components/legivel";
+import { alteracoesLegiveis, descricaoLegivel } from "./_components/legivel";
 
 const rotuloDe = (opcoes: { valor: string; rotulo: string }[], valor: string) =>
   opcoes.find((opcao) => opcao.valor === valor)?.rotulo ?? valor;
@@ -67,7 +67,11 @@ export default function Auditoria() {
         const linhas = alteracoesLegiveis(item.alteracoes, { ...nomesDosDominios, ...item.nomes });
         return (
           <div className="grid gap-1">
-            <span>{item.descricao ?? (linhas.length ? `Alterou ${juntar(linhas.map((linha) => linha.campo))}.` : "—")}</span>
+            <span>
+              {item.descricao
+                ? descricaoLegivel(item.descricao, { ...nomesDosDominios, ...item.nomes })
+                : linhas.length ? `Alterou ${juntar(linhas.map((linha) => linha.campo))}.` : "—"}
+            </span>
             {linhas.length > 0 && (
               <details>
                 <summary className="cursor-pointer text-secundaria">Ver o que mudou</summary>
