@@ -18,6 +18,8 @@ export default function Turmas() {
   const [aberto, setAberto] = useState(false);
   const [falha, setFalha] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const [paraDesativar, setParaDesativar] = useState<Turma | null>(null);
+  const [falhaDesativar, setFalhaDesativar] = useState("");
 
   function abrir(turma: Turma | null) {
     setEditando(turma);
@@ -43,15 +45,21 @@ export default function Turmas() {
     }
   }
 
-  async function remover(turma: Turma) {
-    if (!window.confirm(`Desativar a turma ${turma.nome}?`)) return;
+  function pedirDesativacao(turma: Turma) {
+    setFalhaDesativar("");
+    setParaDesativar(turma);
+  }
+
+  async function confirmarDesativacao() {
+    if (!paraDesativar) return;
     setOcupado(true);
-    setFalha("");
+    setFalhaDesativar("");
     try {
-      await desativarTurma(turma.id);
+      await desativarTurma(paraDesativar.id);
+      setParaDesativar(null);
       recarregar();
     } catch (falhaRecebida) {
-      setFalha(falhaRecebida instanceof Error ? falhaRecebida.message : "Erro ao desativar turma.");
+      setFalhaDesativar(falhaRecebida instanceof Error ? falhaRecebida.message : "Erro ao desativar turma.");
     } finally {
       setOcupado(false);
     }
@@ -65,14 +73,14 @@ export default function Turmas() {
       chave: "acoes", cabecalho: "Ações", renderizar: (turma) => (
         <div className="flex flex-wrap gap-2">
           <Botao variante="contorno" tamanho="pequeno" onClick={() => abrir(turma)}>Editar</Botao>
-          {turma.ativa && <Botao variante="perigo" tamanho="pequeno" disabled={ocupado} onClick={() => void remover(turma)}>Desativar</Botao>}
+          {turma.ativa && <Botao variante="perigo" tamanho="pequeno" disabled={ocupado} onClick={() => pedirDesativacao(turma)}>Desativar</Botao>}
         </div>
       ),
     },
   ];
 
   return (
-    <section className="grid gap-4">
+    <section className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-titulo-pagina">Turmas</h1>
         <Botao onClick={() => abrir(null)}>Cadastrar turma</Botao>
@@ -91,6 +99,21 @@ export default function Turmas() {
             <Botao type="submit" disabled={ocupado}>{ocupado ? "Salvando..." : "Salvar"}</Botao>
           </div>
         </form>
+      </Modal>
+      <Modal aberto={Boolean(paraDesativar)} aoFechar={() => setParaDesativar(null)} titulo="Desativar turma">
+        <div className="space-y-4">
+          {falhaDesativar && <MensagemErro mensagem={falhaDesativar} />}
+          <p className="text-corpo text-texto">
+            Tem certeza que deseja desativar a turma <strong>{paraDesativar?.nome}</strong>? Ela deixa de aparecer para novos
+            cadastros e transferências. Para voltar a usá-la, abra Editar e marque Ativa.
+          </p>
+          <div className="flex justify-end gap-2 pt-2">
+            <Botao type="button" variante="contorno" onClick={() => setParaDesativar(null)} disabled={ocupado}>Cancelar</Botao>
+            <Botao type="button" variante="perigo" onClick={() => void confirmarDesativacao()} disabled={ocupado}>
+              {ocupado ? "Desativando..." : "Confirmar desativação"}
+            </Botao>
+          </div>
+        </div>
       </Modal>
     </section>
   );

@@ -25,14 +25,17 @@ export function Modal({ aberto, aoFechar, titulo, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-texto/50 p-4"
+      // data-sem-arrastar: um modal aberto de dentro do calendário não troca de semana ao ser arrastado.
+      data-sem-arrastar
+      className="fixed inset-0 z-50 flex cursor-auto items-center justify-center bg-texto/50 p-4"
       onClick={aoFechar}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={idTitulo}
-        className="w-full max-w-lg rounded-cartao bg-superficie p-6 shadow-suave"
+        // Formulário maior que a tela (celular, janela baixa): o conteúdo rola dentro do modal.
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-cartao bg-superficie p-6 shadow-suave"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between border-b border-divisor pb-3">

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense } from "react";
 import { CirclePause, UserCheck, UserX } from "lucide-react";
@@ -13,6 +12,9 @@ import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { useConsulta } from "@/hooks/useConsulta";
 import { buscarOficina } from "@/services/oficinas";
+import { ROTAS } from "@/constants/rotas";
+import { destinoDoMenu } from "@/hooks/useVoltar";
+import { BotaoVoltar } from "@/components/layout/BotaoVoltar";
 
 function ConteudoDetalheOficina() {
   const params = useParams<{ id: string }>();
@@ -24,11 +26,19 @@ function ConteudoDetalheOficina() {
     carregando,
   } = useConsulta(id ? ["oficina", id] : null, () => buscarOficina(id));
 
+  const voltar = <BotaoVoltar padrao={destinoDoMenu(ROTAS.oficinas)} />;
+
   if (carregando) return <Carregando />;
-  if (erro) return <MensagemErro mensagem={erro} />;
-  if (!oficina) {
+  if (erro || !oficina) {
     return (
-      <EstadoVazio mensagem="Oficina não encontrada. Verifique se o endereço está correto." />
+      <div className="flex flex-col gap-4">
+        {voltar}
+        {erro ? (
+          <MensagemErro mensagem={erro} />
+        ) : (
+          <EstadoVazio mensagem="Oficina não encontrada. Verifique se o endereço está correto." />
+        )}
+      </div>
     );
   }
 
@@ -39,14 +49,9 @@ function ConteudoDetalheOficina() {
 
   return (
     <div className="space-y-6">
+      {voltar}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <Link
-            href="/oficinas"
-            className="text-corpo-sm font-medium text-primaria hover:underline"
-          >
-            ← Voltar para oficinas
-          </Link>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-titulo-pagina font-semibold text-texto">
               {oficina.nome}

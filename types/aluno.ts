@@ -143,6 +143,8 @@ export type FichaAlunoInput = Record<string, string | number | boolean | string[
 export type FiltrosAlunos = {
   q?: string;
   turmaId?: string;
+  /** "true": só quem está sem turma. */
+  semTurma?: string;
   ativo?: string;
   bairro?: string;
   recebeBolsaFamilia?: string;

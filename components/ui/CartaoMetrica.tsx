@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import Link from "next/link";
+import type { MouseEvent, ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
 
 type CartaoMetricaProps = {
   titulo: string;
@@ -9,6 +11,10 @@ type CartaoMetricaProps = {
     texto: string;
     tendencia: "alta" | "queda" | "neutra";
   };
+  /** Cartão clicável que leva a uma página (ex.: a lista filtrada). */
+  href?: string;
+  /** Sem `href`, o cartão vira um botão que abre algo na tela (ex.: um modal com a lista). Com `href`, roda antes de ir para a página. */
+  aoClicar?: (evento: MouseEvent<HTMLElement>) => void;
 };
 
 const fundosIcone = {
@@ -30,12 +36,20 @@ export function CartaoMetrica({
   icone,
   cor = "verde",
   variacao,
+  href,
+  aoClicar,
 }: CartaoMetricaProps) {
-  return (
-    // Dentro de uma grade, o cartão ocupa 3 faixas (título, número, variação) compartilhadas com
-    // os vizinhos da mesma linha (subgrid): os números ficam alinhados mesmo se um título quebrar
-    // a linha ou só um cartão tiver variação. Fora de uma grade, vira uma coluna simples.
-    <div className="@container row-span-3 grid grid-rows-subgrid content-start gap-3 rounded-cartao bg-superficie p-4 shadow-suave sm:p-6">
+  const clicavel = Boolean(href || aoClicar);
+  // Dentro de uma grade, o cartão ocupa 3 faixas (título, número, variação) compartilhadas com
+  // os vizinhos da mesma linha (subgrid): os números ficam alinhados mesmo se um título quebrar
+  // a linha ou só um cartão tiver variação. Fora de uma grade, vira uma coluna simples.
+  const classes = `@container row-span-3 grid grid-rows-subgrid content-start gap-3 rounded-cartao bg-superficie p-4 text-left shadow-suave sm:p-6${
+    clicavel
+      ? " cursor-pointer border border-transparent transition hover:border-primaria focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria"
+      : ""
+  }`;
+  const conteudo = (
+    <>
       {/* Em cartão estreito (celular), o ícone vai para cima do título para o texto não ficar espremido. */}
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
         {icone && (
@@ -46,6 +60,7 @@ export function CartaoMetrica({
           </span>
         )}
         <p className="text-corpo-sm font-medium text-texto-secundario">{titulo}</p>
+        {clicavel && <ChevronRight size={16} aria-hidden className="ml-auto hidden shrink-0 text-texto-secundario sm:block" />}
       </div>
       {/* Mesmo tamanho do token --text-kpi, mas encolhe com a largura do cartão (cqi) para "25,80 kg" não quebrar. */}
       <p className="text-[length:min(var(--text-kpi),20cqi)] leading-[1.1] font-extrabold text-texto">{valor}</p>
@@ -54,6 +69,22 @@ export function CartaoMetrica({
           {tendencias[variacao.tendencia].seta} {variacao.texto}
         </p>
       )}
-    </div>
+    </>
   );
+
+  if (href) {
+    return (
+      <Link href={href} onClick={aoClicar} className={classes} title={`Ver ${titulo.toLowerCase()}`}>
+        {conteudo}
+      </Link>
+    );
+  }
+  if (aoClicar) {
+    return (
+      <button type="button" onClick={aoClicar} className={classes} title={`Ver ${titulo.toLowerCase()}`}>
+        {conteudo}
+      </button>
+    );
+  }
+  return <div className={classes}>{conteudo}</div>;
 }

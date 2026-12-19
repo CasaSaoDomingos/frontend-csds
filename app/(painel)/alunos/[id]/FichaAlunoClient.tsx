@@ -1,11 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { Printer } from "lucide-react";
 import { useSessao } from "@/contexts/SessaoContext";
-import { useConsulta } from "@/hooks/useConsulta";
+import { useAtualizarConsultas, useConsulta } from "@/hooks/useConsulta";
 import { buscarAluno, listarMatriculasAluno, listarTransferenciasAluno } from "@/services/alunos";
 import { formatarTelefone } from "@/lib/telefone";
+import { formatarDataHora } from "@/lib/datas";
+import { exportarPdf } from "@/lib/pdf";
+import { ROTAS } from "@/constants/rotas";
+import { destinoDoMenu } from "@/hooks/useVoltar";
+import { BotaoVoltar } from "@/components/layout/BotaoVoltar";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
@@ -68,6 +74,9 @@ export default function PaginaFichaAluno() {
   const podeEditar = usuario?.role === "ADMIN" || usuario?.role === "COORDENADOR";
 
   const [aba, setAba] = useState<"ficha" | "historico">("ficha");
+  // O PDF da ficha leva a página sem o menu, os botões e as abas.
+  const refFicha = useRef<HTMLDivElement>(null);
+  const atualizarConsultas = useAtualizarConsultas();
 
   const {
     dados: aluno,
@@ -85,11 +94,9 @@ export default function PaginaFichaAluno() {
   if (carregandoAluno) return <Carregando />;
   if (erroAluno || !aluno) {
     return (
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4">
+        <BotaoVoltar padrao={destinoDoMenu(ROTAS.alunos)} />
         <MensagemErro mensagem={erroAluno || "Aluno não encontrado."} />
-        <Botao variante="contorno" onClick={() => router.push("/alunos")}>
-          Voltar para alunos
-        </Botao>
       </div>
     );
   }
@@ -115,7 +122,8 @@ export default function PaginaFichaAluno() {
       : [];
 
   return (
-    <div className="space-y-6">
+    <div ref={refFicha} className="space-y-6">
+      <BotaoVoltar padrao={destinoDoMenu(ROTAS.alunos)} />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
@@ -133,9 +141,21 @@ export default function PaginaFichaAluno() {
               ? ` • Desligado em ${formatarData(aluno.dataDesligamento)}`
               : ""}
           </p>
+          <p className="hidden text-corpo-sm text-texto-secundario print:block">
+            Ficha do aluno • Gerada em {formatarDataHora(new Date().toISOString())}
+          </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 print:hidden">
+          {aba === "ficha" && (
+            <Botao
+              variante="contorno"
+              icone={<Printer size={20} aria-hidden />}
+              onClick={() => exportarPdf(`Ficha - ${aluno.nome}`, refFicha.current)}
+            >
+              Imprimir ficha
+            </Botao>
+          )}
           {podeEditar && aluno.ativo && (
             <TransferirTurma
               criancaId={id}
@@ -157,19 +177,18 @@ export default function PaginaFichaAluno() {
               aoAlterar={() => {
                 recarregarAluno();
                 recarregarMatriculas();
+                // A API grava o desligamento ou o retorno no histórico, e a lista mostra a situação.
+                void atualizarConsultas("historico-aluno", "alunos");
               }}
             />
           )}
-          <Botao variante="contorno" onClick={() => router.push("/alunos")}>
-            Voltar para alunos
-          </Botao>
         </div>
       </div>
 
       <div
         role="tablist"
         aria-label="Seções da ficha do aluno"
-        className="flex gap-2 border-b border-divisor pb-2"
+        className="flex gap-2 border-b border-divisor pb-2 print:hidden"
       >
         <Botao
           type="button"
@@ -428,13 +447,9 @@ export default function PaginaFichaAluno() {
             titulo="Oficinas matriculadas"
             acao={
               podeEditar && aluno.ativo ? (
-                <MatricularOficina
-                  criancaId={id}
-                  oficinasDaCrianca={(matriculas?.data ?? [])
-                    .filter((mat) => mat.status !== "ENCERRADA")
-                    .map((mat) => mat.oficina.id)}
-                  aoMatricular={recarregarMatriculas}
-                />
+                <div className="print:hidden">
+                  <MatricularOficina criancaId={id} aoMatricular={recarregarMatriculas} />
+                </div>
               ) : undefined
             }
           >
@@ -466,7 +481,10 @@ export default function PaginaFichaAluno() {
           </Cartao>
         </>
       ) : (
-        <HistoricoAluno criancaId={id} />
+        <HistoricoAluno
+          criancaId={id}
+          aluno={{ nome: aluno.nome, idade: aluno.idade, turma: aluno.turma?.nome ?? null }}
+        />
       )}
     </div>
   );
