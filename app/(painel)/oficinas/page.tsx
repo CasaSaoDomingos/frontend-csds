@@ -14,6 +14,8 @@ import { Select, type OpcaoSelect } from "@/components/ui/Select";
 import { Tabela, type ColunaTabela } from "@/components/ui/Tabela";
 import { useSessao } from "@/contexts/SessaoContext";
 import { useConsulta } from "@/hooks/useConsulta";
+import { paraIsoLocal } from "@/lib/datas";
+import { listarHorariosDoProfessor } from "@/services/calendario";
 import { buscarParametros } from "@/services/parametros";
 import {
   atualizarOficina,
@@ -22,6 +24,7 @@ import {
   listarOficinas,
 } from "@/services/oficinas";
 import type { Oficina } from "@/types/oficina";
+import { gradePorOficina } from "./_components/gradeDoProfessor";
 
 const OPCOES_SITUACAO: OpcaoSelect[] = [
   { valor: "TODAS", rotulo: "Todas" },
@@ -37,7 +40,17 @@ export default function OficinasPage() {
   const categorias = parametros?.categoriasOficina ?? [];
 
   const { dados, erro, carregando, recarregar } = useConsulta("oficinas", listarOficinas);
-  const oficinas: Oficina[] = dados ?? [];
+
+  // O professor vê só as oficinas em que está escalado, com as turmas e os horários dele.
+  const ehProfessor = usuario?.role === "PROFESSOR";
+  const professorId = ehProfessor ? usuario?.id : undefined;
+  const grade = useConsulta(professorId ? ["horarios-professor", professorId] : null, () =>
+    listarHorariosDoProfessor(professorId as string),
+  );
+  const gradeDoProfessor = gradePorOficina(grade.dados ?? [], paraIsoLocal(new Date()));
+  const oficinas: Oficina[] = (dados ?? []).filter((oficina) => !ehProfessor || gradeDoProfessor.has(oficina.id));
+  const carregandoLista = carregando || (ehProfessor && grade.carregando);
+  const erroLista = erro || (ehProfessor ? grade.erro : undefined);
 
   const [busca, setBusca] = useState("");
   const [filtroSituacao, setFiltroSituacao] = useState("ATIVAS");
@@ -125,6 +138,7 @@ export default function OficinasPage() {
 
   const oficinasFiltradas = oficinas.filter((oficina) => {
     const correspondeSituacao =
+      ehProfessor ||
       filtroSituacao === "TODAS" ||
       (filtroSituacao === "ATIVAS" && oficina.ativa) ||
       (filtroSituacao === "INATIVAS" && !oficina.ativa);
@@ -161,15 +175,34 @@ export default function OficinasPage() {
       cabecalho: "Local",
       renderizar: (oficina) => oficina.local || "—",
     },
-    {
-      chave: "situacao",
-      cabecalho: "Situação",
-      renderizar: (oficina) => (
-        <Badge variante={oficina.ativa ? "sucesso" : "neutro"}>
-          {oficina.ativa ? "Ativa" : "Inativa"}
-        </Badge>
-      ),
-    },
+    ehProfessor
+      ? {
+          chave: "grade",
+          cabecalho: "Suas turmas e horários",
+          renderizar: (oficina) => (
+            <ul className="space-y-1">
+              {(gradeDoProfessor.get(oficina.id) ?? []).map((linha) => (
+                <li key={linha.chave}>
+                  <span className="font-medium text-texto">{linha.turma}</span>
+                  <span className="text-texto-secundario">
+                    {" "}
+                    · {linha.dias} · {linha.horario}
+                    {linha.aPartirDe && ` (a partir de ${linha.aPartirDe})`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ),
+        }
+      : {
+          chave: "situacao",
+          cabecalho: "Situação",
+          renderizar: (oficina) => (
+            <Badge variante={oficina.ativa ? "sucesso" : "neutro"}>
+              {oficina.ativa ? "Ativa" : "Inativa"}
+            </Badge>
+          ),
+        },
     ...(podeGerenciar
       ? [
           {
@@ -207,9 +240,13 @@ export default function OficinasPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-titulo-pagina font-semibold text-texto">Oficinas</h1>
+          <h1 className="text-titulo-pagina font-semibold text-texto">
+            {ehProfessor ? "Minhas oficinas" : "Oficinas"}
+          </h1>
           <p className="text-corpo text-texto-secundario">
-            Cadastre oficinas, acompanhe os locais e gerencie a situação das atividades.
+            {ehProfessor
+              ? "As oficinas em que você está escalado, com as suas turmas e os seus horários. Para mudar a escala, fale com a coordenação."
+              : "Cadastre oficinas, acompanhe os locais e gerencie a situação das atividades."}
           </p>
         </div>
 
@@ -227,21 +264,31 @@ export default function OficinasPage() {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
-          <Select
-            label="Situação"
-            name="situacao"
-            value={filtroSituacao}
-            onChange={(e) => setFiltroSituacao(e.target.value)}
-            opcoes={OPCOES_SITUACAO}
-          />
+          {!ehProfessor && (
+            <Select
+              label="Situação"
+              name="situacao"
+              value={filtroSituacao}
+              onChange={(e) => setFiltroSituacao(e.target.value)}
+              opcoes={OPCOES_SITUACAO}
+            />
+          )}
         </div>
 
-        {carregando ? (
+        {carregandoLista ? (
           <Carregando />
-        ) : erro ? (
-          <MensagemErro mensagem={erro} />
+        ) : erroLista ? (
+          <MensagemErro mensagem={erroLista} />
         ) : oficinasFiltradas.length === 0 ? (
-          <EstadoVazio mensagem="Nenhuma oficina encontrada. Ajuste os filtros ou cadastre uma nova oficina." />
+          <EstadoVazio
+            mensagem={
+              !ehProfessor
+                ? "Nenhuma oficina encontrada. Ajuste os filtros ou cadastre uma nova oficina."
+                : oficinas.length > 0
+                  ? "Nenhuma das suas oficinas corresponde à busca."
+                  : "Você ainda não está escalado em nenhuma oficina. A coordenação monta a escala no calendário."
+            }
+          />
         ) : (
           <Tabela
             colunas={colunas}

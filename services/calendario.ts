@@ -86,6 +86,13 @@ export async function listarHorarios(): Promise<HorarioAula[]> {
   return extrairLista(resposta);
 }
 
+/** Horários ativos em que o professor está escalado: é o que liga o professor às oficinas. */
+export async function listarHorariosDoProfessor(professorId: string): Promise<HorarioAula[]> {
+  const params = new URLSearchParams({ professorId, ativo: "true" });
+  const resposta = await api<ListaOuPaginado<HorarioAula>>(`/horarios?${params}`);
+  return extrairLista(resposta);
+}
+
 export function salvarHorario(
   id: string | null,
   body: CriarOuEditarHorarioPayload,
