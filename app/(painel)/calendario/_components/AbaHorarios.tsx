@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { nomeDiaSemana } from "@/constants/diasSemana";
 import { useConsulta } from "@/hooks/useConsulta";
+import { formatarData } from "@/lib/datas";
 import { desativarHorario, listarHorarios } from "@/services/calendario";
 import type { HorarioAula } from "@/types/calendario";
 import { Badge } from "@/components/ui/Badge";
@@ -20,7 +21,7 @@ type AbaHorariosProps = {
   aoAlterar: () => void;
 };
 
-/** Aba "Horários": a grade semanal que serve de base para gerar as aulas. */
+/** Aba "Horários": cada oficina agendada, por dia da semana, com o período em que tem aula. */
 export function AbaHorarios({ aoEditar, aoAlterar }: AbaHorariosProps) {
   const { dados: horarios, erro, carregando } = useConsulta("horarios", listarHorarios);
   const [erroAcao, setErroAcao] = useState("");
@@ -45,6 +46,14 @@ export function AbaHorarios({ aoEditar, aoAlterar }: AbaHorariosProps) {
       chave: "dia",
       cabecalho: "Dia e horário",
       renderizar: (h) => `${nomeDiaSemana(h.diaSemana)}, ${h.horaInicio} às ${h.horaFim}`,
+    },
+    {
+      chave: "periodo",
+      cabecalho: "Período",
+      renderizar: (h) =>
+        h.vigenteAte
+          ? `${formatarData(h.vigenteDe)} a ${formatarData(h.vigenteAte)}`
+          : `A partir de ${formatarData(h.vigenteDe)}`,
     },
     {
       chave: "professores",

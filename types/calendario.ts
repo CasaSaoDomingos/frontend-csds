@@ -51,7 +51,26 @@ export type CriarOuEditarHorarioPayload = {
   horaInicio: string;
   horaFim: string;
   vigenteDe: string;
+  vigenteAte?: string | null;
   professorIds: string[];
+};
+
+/** POST /horarios/agendamento: um horário por dia da semana, todos no mesmo período. */
+export type AgendarAulasPayload = {
+  oficinaId: string;
+  turmaId: string;
+  diasSemana: number[];
+  horaInicio: string;
+  horaFim: string;
+  vigenteDe: string;
+  vigenteAte: string;
+  professorIds: string[];
+};
+
+export type ResultadoAgendamento = {
+  message?: string;
+  horarios: HorarioAula[];
+  aulas: { criadas: number; jaExistentes: number };
 };
 
 export type DiaNaoLetivo = {
@@ -73,6 +92,8 @@ export type CriarDiaNaoLetivoPayload = {
 export type GerarSessoesPayload = {
   de: string;
   ate: string;
+  /** Só gera as aulas destes horários. */
+  horarioIds?: string[];
 };
 
 export type ResultadoGerarSessoes = {
@@ -103,15 +124,4 @@ export type EditarSessaoPayload = {
 export type OpcaoSimples = {
   id: string;
   nome: string;
-};
-
-/** Aula fora da grade (POST /sessoes): reposição, evento, aula extra. */
-export type CriarSessaoAvulsaPayload = {
-  oficinaId: string;
-  turmaId: string;
-  data: string;
-  horaInicio: string;
-  horaFim: string;
-  professorIds: string[];
-  observacao?: string;
 };

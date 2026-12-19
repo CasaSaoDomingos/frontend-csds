@@ -3,15 +3,13 @@
 import { useState } from "react";
 import { useSessao } from "@/contexts/SessaoContext";
 import { useAtualizarConsultas, useConsulta } from "@/hooks/useConsulta";
-import { adicionarDias, inicioDaSemana, paraIsoLocal } from "@/lib/datas";
+import { inicioDaSemana } from "@/lib/datas";
 import { listarOficinasCalendario, listarProfessores, listarTurmasCalendario } from "@/services/calendario";
 import type { HorarioAula } from "@/types/calendario";
 import { Botao } from "@/components/ui/Botao";
 import { AbaDiasNaoLetivos } from "./_components/AbaDiasNaoLetivos";
 import { AbaHorarios } from "./_components/AbaHorarios";
-import { AulaAvulsa } from "./_components/AulaAvulsa";
 import { ModalDiaNaoLetivo } from "./_components/ModalDiaNaoLetivo";
-import { ModalGerarAulas } from "./_components/ModalGerarAulas";
 import { ModalHorario } from "./_components/ModalHorario";
 import { VisaoSemanal, type FiltrosSemana } from "./_components/VisaoSemanal";
 
@@ -45,7 +43,6 @@ export default function CalendarioPage() {
   const atualizarConsultas = useAtualizarConsultas();
 
   // Modais abertos pelos botões do cabeçalho (horário: null = novo; undefined = fechado)
-  const [gerarAberto, setGerarAberto] = useState(false);
   const [horarioNoModal, setHorarioNoModal] = useState<HorarioAula | null | undefined>(undefined);
   const [diaAberto, setDiaAberto] = useState(false);
 
@@ -64,19 +61,18 @@ export default function CalendarioPage() {
           <h1 className="text-titulo-pagina text-texto">Calendário de aulas</h1>
           <p className="mt-1 text-corpo-sm text-texto-secundario">
             {podeEditar
-              ? "Acompanhe a grade semanal, gerencie horários, dias não letivos e sessões."
+              ? "Agende as oficinas em \"Novo horário\": escolha o período e os dias da semana, e as aulas aparecem aqui."
               : "Acompanhe suas aulas agendadas na semana."}
           </p>
         </div>
 
         {podeEditar && (
           <div className="flex flex-wrap items-center gap-3">
-            <Botao variante="contorno" onClick={() => setGerarAberto(true)}>
-              Gerar aulas
-            </Botao>
-            <AulaAvulsa oficinas={oficinas} turmas={turmas} professores={professores} aoCriar={recarregarSessoes} />
-            {abaAtiva === "HORARIOS" && <Botao onClick={() => setHorarioNoModal(null)}>Novo horário</Botao>}
-            {abaAtiva === "DIAS_NAO_LETIVOS" && <Botao onClick={() => setDiaAberto(true)}>Novo dia não letivo</Botao>}
+            {abaAtiva === "DIAS_NAO_LETIVOS" ? (
+              <Botao onClick={() => setDiaAberto(true)}>Novo dia não letivo</Botao>
+            ) : (
+              <Botao onClick={() => setHorarioNoModal(null)}>Novo horário</Botao>
+            )}
           </div>
         )}
       </div>
@@ -120,15 +116,6 @@ export default function CalendarioPage() {
       )}
 
       {/* Os modais só existem enquanto estão abertos, então sempre abrem com o formulário limpo. */}
-      {gerarAberto && (
-        <ModalGerarAulas
-          deInicial={paraIsoLocal(domingoSemana)}
-          ateInicial={paraIsoLocal(adicionarDias(domingoSemana, 6))}
-          aoFechar={() => setGerarAberto(false)}
-          aoGerar={recarregarSessoes}
-        />
-      )}
-
       {horarioNoModal !== undefined && (
         <ModalHorario
           horario={horarioNoModal}
@@ -136,10 +123,7 @@ export default function CalendarioPage() {
           opcoesTurmas={opcoesTurmas}
           professores={professores}
           aoFechar={() => setHorarioNoModal(undefined)}
-          aoSalvar={() => {
-            setHorarioNoModal(undefined);
-            recarregarHorarios();
-          }}
+          aoSalvar={recarregarHorarios}
         />
       )}
 
