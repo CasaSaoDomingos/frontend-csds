@@ -12,10 +12,18 @@ import useSWR, { useSWRConfig, type Key } from "swr";
  * voltar para uma tela os dados aparecem na hora enquanto são conferidos de novo.
  * Use `null` como chave para não buscar (ex.: perfil sem permissão).
  */
-export function useConsulta<T>(chave: Key, buscar: () => Promise<T>) {
+export function useConsulta<T>(
+  chave: Key,
+  buscar: () => Promise<T>,
+  opcoes: {
+    /** Busca de novo sozinho a cada tantos milissegundos (ex.: ranking ao vivo). Só com a aba visível. */
+    atualizarACada?: number;
+  } = {},
+) {
   const { data, error, isLoading, mutate } = useSWR<T>(chave, () => buscar(), {
     // Ao trocar um filtro, a lista anterior fica na tela até a nova chegar.
     keepPreviousData: true,
+    refreshInterval: opcoes.atualizarACada ?? 0,
   });
 
   return {

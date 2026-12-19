@@ -13,10 +13,19 @@ export type ItemRanking = {
   taxaPresenca?: number | null;
 };
 
+/** Quem teve chamada na turma mas ainda não tem avaliações suficientes (só a contagem). */
+export type AbaixoDoMinimo = {
+  criancaId: string;
+  nome: string;
+  avaliacoes: number;
+};
+
 export type RankingTurma = {
   turmaId: string;
   turma: string;
   ranking: ItemRanking[];
+  /** Só vem para coordenação e admin. */
+  abaixoDoMinimo?: AbaixoDoMinimo[];
 };
 
 export type Ranking = {

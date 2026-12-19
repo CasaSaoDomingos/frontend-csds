@@ -18,9 +18,13 @@ import { MensagemErro } from "@/components/ui/MensagemErro";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
 import { Fechamentos } from "./_components/Fechamentos";
+import { AbaixoDoMinimoLista } from "./_components/AbaixoDoMinimoLista";
 import { ListaRanking } from "./_components/ListaRanking";
+import { chaveMovimento, useMovimentosRanking } from "./_components/useMovimentosRanking";
 
 const agora = new Date();
+/** De quanto em quanto tempo o ranking do período atual é buscado de novo. */
+const ATUALIZAR_A_CADA = 10_000;
 const ANOS = Array.from({ length: 4 }, (_, i) => agora.getFullYear() - i);
 
 export default function RankingPage() {
@@ -32,9 +36,14 @@ export default function RankingPage() {
   const [turmaId, setTurmaId] = useState("");
   const mesFiltro = tipo === "mensal" ? mes : undefined;
 
-  const { dados, erro, carregando } = useConsulta(["ranking", ano, mesFiltro, turmaId], () =>
-    buscarRanking({ ano, mes: mesFiltro, turmaId: turmaId || undefined }),
+  // Período em andamento: o ranking muda a cada chamada, então a tela busca de novo sozinha.
+  const aoVivo = ano === agora.getFullYear() && (tipo === "anual" || mes === agora.getMonth() + 1);
+  const { dados, erro, carregando } = useConsulta(
+    ["ranking", ano, mesFiltro, turmaId],
+    () => buscarRanking({ ano, mes: mesFiltro, turmaId: turmaId || undefined }),
+    { atualizarACada: aoVivo ? ATUALIZAR_A_CADA : 0 },
   );
+  const { movimentos, mudouEm } = useMovimentosRanking(dados, `${ano}-${mesFiltro ?? ""}-${turmaId}`);
   const { dados: turmas } = useConsulta("turmas", listarTurmas);
 
   const [confirmando, setConfirmando] = useState(false);
@@ -125,13 +134,35 @@ export default function RankingPage() {
         <MensagemErro mensagem={erro} />
       ) : dados ? (
         <>
-          <p className="text-corpo-sm text-texto-secundario">
-            Entram as crianças com pelo menos {dados.minimoAvaliacoes}{" "}
-            {dados.minimoAvaliacoes === 1 ? "avaliação" : "avaliações"} no período. Empates dividem a mesma posição.
-            {usuario?.role === "PROFESSOR" && " Você vê o top 10 de cada turma."}
-          </p>
+          {aoVivo && (
+            <p className="flex flex-wrap items-center gap-2 text-corpo-sm text-texto-secundario print:hidden" aria-live="polite">
+              <Badge variante="sucesso">Ao vivo</Badge>
+              As estrelas lançadas na chamada entram no ranking na hora: esta tela se atualiza sozinha a cada 10
+              segundos.
+              {mudouEm && ` Última mudança às ${mudouEm.toLocaleTimeString("pt-BR")}.`}
+            </p>
+          )}
+          <Cartao titulo="Como o ranking é calculado" className="print:hidden">
+            <ul className="list-disc space-y-1 pl-5 text-corpo-sm text-texto">
+              <li>
+                A nota de cada aluno é a <strong>média das estrelas</strong> que recebeu na chamada no período
+                {tipo === "mensal" ? " (no mês escolhido)" : " (no ano inteiro)"}. Presença sem estrelas, falta e aula
+                cancelada não entram na média.
+              </li>
+              <li>
+                Para entrar, o aluno precisa de pelo menos <strong>{dados.minimoAvaliacoes}{" "}
+                {dados.minimoAvaliacoes === 1 ? "avaliação" : "avaliações"}</strong> no período. Assim, uma única aula
+                com 5 estrelas não coloca ninguém no topo.
+              </li>
+              <li>
+                Cada turma tem o seu ranking. Empate na média: fica na frente quem tem mais avaliações e, depois, mais
+                presença. Se ainda empatar, os dois dividem a mesma posição.
+              </li>
+              {usuario?.role === "PROFESSOR" && <li>Você vê o top 10 de cada turma.</li>}
+            </ul>
+          </Cartao>
           {!dados.turmas.length ? (
-            <EstadoVazio mensagem="Nenhuma turma com aulas neste período." />
+            <EstadoVazio mensagem="Nenhuma chamada registrada neste período." />
           ) : (
             dados.turmas.map((turma) => (
               <Cartao
@@ -141,9 +172,15 @@ export default function RankingPage() {
                 acao={dados.parcial ? <Badge variante="aviso">Parcial</Badge> : <Badge variante="info">Período encerrado</Badge>}
               >
                 {turma.ranking.length ? (
-                  <ListaRanking itens={turma.ranking} />
+                  <ListaRanking
+                    itens={turma.ranking}
+                    movimento={(criancaId) => movimentos.get(chaveMovimento(turma.turmaId, criancaId))}
+                  />
                 ) : (
-                  <EstadoVazio mensagem="Ainda não há crianças com avaliações suficientes." />
+                  <EstadoVazio mensagem="Ainda não há alunos com avaliações suficientes." />
+                )}
+                {turma.abaixoDoMinimo && turma.abaixoDoMinimo.length > 0 && (
+                  <AbaixoDoMinimoLista itens={turma.abaixoDoMinimo} minimo={dados.minimoAvaliacoes} />
                 )}
               </Cartao>
             ))

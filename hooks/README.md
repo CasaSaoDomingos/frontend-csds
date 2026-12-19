@@ -21,6 +21,7 @@ const { dados, erro, carregando, recarregar } = useConsulta(["aluno", id], () =>
 - **A chave** (primeiro argumento) dá nome à consulta e leva tudo o que muda o resultado: id, filtros, página. O mesmo nome sempre traz os mesmos dados (`"turmas"` é sempre `listarTurmas()`).
 - Telas com a mesma chave fazem uma requisição só, e ao voltar para uma tela os dados aparecem na hora enquanto são conferidos de novo.
 - Chave `null` não busca nada (ex.: perfil sem permissão).
+- Tela que precisa acompanhar mudanças sem recarregar (ex.: ranking ao vivo): `useConsulta(chave, buscar, { atualizarACada: 10_000 })`. A busca só repete com a aba visível, e a tela só redesenha quando os dados mudam.
 - Salvou algo que aparece **na mesma tela**: chame `recarregar()`.
 - Salvou algo que **outra tela** mostra: `const atualizar = useAtualizarConsultas()` e depois `atualizar("aluno", "alunos")`.
 - Não busque dados com `useEffect`: em desenvolvimento o React roda o efeito duas vezes, e cada busca vai em dobro para a API.
