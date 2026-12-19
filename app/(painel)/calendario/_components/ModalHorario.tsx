@@ -69,6 +69,15 @@ export function ModalHorario({
   aoSalvar,
 }: ModalHorarioProps) {
   const editando = horario !== null;
+  // Na edição, a oficina e a turma atuais ficam na lista mesmo que tenham sido desativadas depois.
+  const oficinasDoSelect =
+    horario && !opcoesOficinas.some((o) => o.valor === horario.oficina.id)
+      ? [...opcoesOficinas, { valor: horario.oficina.id, rotulo: `${horario.oficina.nome} (desativada)` }]
+      : opcoesOficinas;
+  const turmasDoSelect =
+    horario && !opcoesTurmas.some((o) => o.valor === horario.turma.id)
+      ? [...opcoesTurmas, { valor: horario.turma.id, rotulo: `${horario.turma.nome} (desativada)` }]
+      : opcoesTurmas;
   const [oficinaId, setOficinaId] = useState(horario?.oficina.id ?? "");
   const [turmaId, setTurmaId] = useState(horario?.turma.id ?? "");
   const [dias, setDias] = useState<number[]>(horario ? [horario.diaSemana] : []);
@@ -205,7 +214,7 @@ export function ModalHorario({
           <Select
             label="Oficina"
             placeholder="Selecione a oficina"
-            opcoes={opcoesOficinas}
+            opcoes={oficinasDoSelect}
             value={oficinaId}
             onChange={(e) => setOficinaId(e.target.value)}
             required
@@ -213,7 +222,7 @@ export function ModalHorario({
           <Select
             label="Turma"
             placeholder="Selecione a turma"
-            opcoes={opcoesTurmas}
+            opcoes={turmasDoSelect}
             value={turmaId}
             onChange={(e) => setTurmaId(e.target.value)}
             required

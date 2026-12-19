@@ -25,7 +25,10 @@ type VisaoSemanalProps = {
   aoMudarSemana: (domingo: Date) => void;
   filtros: FiltrosSemana;
   aoMudarFiltros: (filtros: FiltrosSemana) => void;
+  /** Todas as turmas, para o filtro (aulas antigas de turma desativada continuam visíveis). */
   opcoesTurmas: OpcaoSelect[];
+  /** Só as ativas: a aula não pode ser passada para uma turma desativada. */
+  opcoesTurmasAtivas: OpcaoSelect[];
   opcoesOficinas: OpcaoSelect[];
   professores: ProfessorResumo[];
   podeEditar: boolean;
@@ -40,6 +43,7 @@ export function VisaoSemanal({
   filtros,
   aoMudarFiltros,
   opcoesTurmas,
+  opcoesTurmasAtivas,
   opcoesOficinas,
   professores,
   podeEditar,
@@ -204,7 +208,7 @@ export function VisaoSemanal({
         <ModalEditarAula
           sessao={paraEditar}
           opcoesOficinas={opcoesOficinas}
-          opcoesTurmas={opcoesTurmas}
+          opcoesTurmas={opcoesTurmasAtivas}
           aoFechar={() => setParaEditar(null)}
           aoSalvar={() => {
             setParaEditar(null);

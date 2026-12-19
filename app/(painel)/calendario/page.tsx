@@ -58,6 +58,9 @@ export default function CalendarioPage() {
   const recarregarHorarios = () => void atualizarConsultas("horarios", "sessoes");
   const recarregarDias = () => void atualizarConsultas("dias-nao-letivos", "sessoes");
   const opcoesTurmas = turmas.map((t) => ({ valor: t.id, rotulo: t.nome }));
+  // Agendar e marcar dia sem aula só nas turmas ativas (a API recusa as desativadas);
+  // o filtro da semana continua com todas, para ver aulas antigas.
+  const opcoesTurmasAtivas = turmas.filter((t) => t.ativa !== false).map((t) => ({ valor: t.id, rotulo: t.nome }));
   const opcoesOficinas = oficinas.map((o) => ({ valor: o.id, rotulo: o.nome }));
 
   return (
@@ -107,6 +110,7 @@ export default function CalendarioPage() {
           filtros={filtros}
           aoMudarFiltros={setFiltros}
           opcoesTurmas={opcoesTurmas}
+          opcoesTurmasAtivas={opcoesTurmasAtivas}
           opcoesOficinas={opcoesOficinas}
           professores={professores}
           podeEditar={podeEditar}
@@ -127,7 +131,7 @@ export default function CalendarioPage() {
         <ModalHorario
           horario={horarioNoModal}
           opcoesOficinas={opcoesOficinas}
-          opcoesTurmas={opcoesTurmas}
+          opcoesTurmas={opcoesTurmasAtivas}
           professores={professores}
           aoFechar={() => setHorarioNoModal(undefined)}
           aoSalvar={recarregarHorarios}
@@ -136,7 +140,7 @@ export default function CalendarioPage() {
 
       {diaAberto && (
         <ModalDiaNaoLetivo
-          opcoesTurmas={opcoesTurmas}
+          opcoesTurmas={opcoesTurmasAtivas}
           aoFechar={() => setDiaAberto(false)}
           aoSalvar={() => {
             setDiaAberto(false);

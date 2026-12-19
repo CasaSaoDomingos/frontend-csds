@@ -124,4 +124,6 @@ export type EditarSessaoPayload = {
 export type OpcaoSimples = {
   id: string;
   nome: string;
+  /** Só as turmas trazem: desativada não recebe horário novo. */
+  ativa?: boolean;
 };
