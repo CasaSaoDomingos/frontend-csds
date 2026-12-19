@@ -46,7 +46,7 @@ export function PainelCoordenacao({ dados }: { dados: DashboardCoordenacao }) {
         <CartaoMetrica titulo="Chamadas pendentes" valor={aulas.chamadasPendentes} cor="ambar" icone={icone(ClipboardList)} />
         <CartaoMetrica titulo="Aulas sem professor nos próximos 30 dias" valor={aulas.sessoesSemProfessorProximos30Dias} cor="ambar" icone={icone(CalendarX)} />
       </GradeDeCartoes>
-      <section className="grid gap-4">
+      <section className="grid grid-cols-1 gap-4">
         <h2 className="text-titulo-cartao">Pendências</h2>
         <GradeDeCartoes>
           <CartaoMetrica titulo="Justificativas pendentes" valor={pendencias.justificativasPendentes} cor="ambar" icone={icone(FileText)} />
@@ -54,7 +54,7 @@ export function PainelCoordenacao({ dados }: { dados: DashboardCoordenacao }) {
           <CartaoMetrica titulo="Relatos comportamentais novos" valor={pendencias.relatosComportamentoNovos} cor="ambar" icone={icone(MessageSquare)} />
         </GradeDeCartoes>
       </section>
-      <section className="grid gap-4">
+      <section className="grid grid-cols-1 gap-4">
         <h2 className="text-titulo-cartao">Frequência no mês</h2>
         <GradeDeCartoes>
           <CartaoMetrica titulo="Presenças" valor={frequenciaMes.presentes} cor="verde" icone={icone(CircleCheck)} />
@@ -64,7 +64,7 @@ export function PainelCoordenacao({ dados }: { dados: DashboardCoordenacao }) {
         </GradeDeCartoes>
       </section>
       {usuarios && (
-        <section className="grid gap-4">
+        <section className="grid grid-cols-1 gap-4">
           <h2 className="text-titulo-cartao">Usuários do sistema</h2>
           <GradeDeCartoes>
             {USUARIOS_POR_PERFIL.map(({ perfil, titulo, icone: Icone }) => (

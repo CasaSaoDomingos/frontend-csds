@@ -62,7 +62,7 @@ export default function Auditoria() {
   ];
 
   return (
-    <section className="grid gap-4">
+    <section className="grid grid-cols-1 gap-4">
       <h1 className="text-titulo-pagina">Auditoria</h1>
       <form onSubmit={filtrar} className="flex flex-wrap items-end gap-3">
         <Select label="Usuário" name="usuarioId" placeholder="Todos" opcoes={(usuarios ?? []).map((usuario) => ({ valor: usuario.id, rotulo: usuario.nome }))} />

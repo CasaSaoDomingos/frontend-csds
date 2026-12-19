@@ -60,7 +60,7 @@ export default function Parametrizacoes() {
   ];
 
   return (
-    <section className="grid gap-4">
+    <section className="grid grid-cols-1 gap-4">
       <h1 className="text-titulo-pagina">Parametrizações</h1>
       <ParametrosSistema />
       <h2 className="text-titulo-cartao">Opções das listas</h2>

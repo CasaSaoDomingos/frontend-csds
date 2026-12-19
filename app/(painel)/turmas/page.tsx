@@ -72,7 +72,7 @@ export default function Turmas() {
   ];
 
   return (
-    <section className="grid gap-4">
+    <section className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-titulo-pagina">Turmas</h1>
         <Botao onClick={() => abrir(null)}>Cadastrar turma</Botao>
