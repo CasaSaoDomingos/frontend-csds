@@ -7,13 +7,14 @@ import { useSessao } from "@/contexts/SessaoContext";
 import { buscarRanking, fecharPeriodo } from "@/services/ranking";
 import { listarTurmas } from "@/services/turmas";
 import { exportarPdf } from "@/lib/pdf";
-import { formatarDataHora } from "@/lib/datas";
+import { formatarDataHora, paraIsoLocal } from "@/lib/datas";
 import { MESES, textoPeriodo } from "@/lib/periodo";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
 import { Cartao } from "@/components/ui/Cartao";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
+import { Input } from "@/components/ui/Input";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { Modal } from "@/components/ui/Modal";
 import { Select } from "@/components/ui/Select";
@@ -26,31 +27,43 @@ const agora = new Date();
 /** De quanto em quanto tempo o ranking do período atual é buscado de novo. */
 const ATUALIZAR_A_CADA = 10_000;
 const ANOS = Array.from({ length: 4 }, (_, i) => agora.getFullYear() - i);
+const HOJE = paraIsoLocal(agora);
+type TipoPeriodo = "diario" | "mensal" | "anual";
 
 export default function RankingPage() {
   const { usuario } = useSessao();
   const gestao = usuario?.role === "ADMIN" || usuario?.role === "COORDENADOR";
-  const [tipo, setTipo] = useState<"mensal" | "anual">("mensal");
-  const [ano, setAno] = useState(agora.getFullYear());
+  const [tipo, setTipo] = useState<TipoPeriodo>("mensal");
+  const [anoEscolhido, setAno] = useState(agora.getFullYear());
   const [mes, setMes] = useState(agora.getMonth() + 1);
+  const [dataDia, setDataDia] = useState(HOJE);
   const [turmaId, setTurmaId] = useState("");
-  const mesFiltro = tipo === "mensal" ? mes : undefined;
+  // No diário, ano, mês e dia saem da data escolhida.
+  const diario = tipo === "diario";
+  const ano = diario ? Number(dataDia.slice(0, 4)) : anoEscolhido;
+  const mesFiltro = diario ? Number(dataDia.slice(5, 7)) : tipo === "mensal" ? mes : undefined;
+  const diaFiltro = diario ? Number(dataDia.slice(8, 10)) : undefined;
 
   // Período em andamento: o ranking muda a cada chamada, então a tela busca de novo sozinha.
-  const aoVivo = ano === agora.getFullYear() && (tipo === "anual" || mes === agora.getMonth() + 1);
+  const aoVivo = diario
+    ? dataDia === HOJE
+    : ano === agora.getFullYear() && (tipo === "anual" || mes === agora.getMonth() + 1);
   const { dados, erro, carregando } = useConsulta(
-    ["ranking", ano, mesFiltro, turmaId],
-    () => buscarRanking({ ano, mes: mesFiltro, turmaId: turmaId || undefined }),
+    ["ranking", ano, mesFiltro, diaFiltro, turmaId],
+    () => buscarRanking({ ano, mes: mesFiltro, dia: diaFiltro, turmaId: turmaId || undefined }),
     { atualizarACada: aoVivo ? ATUALIZAR_A_CADA : 0 },
   );
-  const { movimentos, mudouEm } = useMovimentosRanking(dados, `${ano}-${mesFiltro ?? ""}-${turmaId}`);
+  const { movimentos, mudouEm } = useMovimentosRanking(
+    dados,
+    `${ano}-${mesFiltro ?? ""}-${diaFiltro ?? ""}-${turmaId}`,
+  );
   const { dados: turmas } = useConsulta("turmas", listarTurmas);
 
   const [confirmando, setConfirmando] = useState(false);
   const [falha, setFalha] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [versaoFechamentos, setVersaoFechamentos] = useState(0);
-  const periodo = textoPeriodo(ano, mesFiltro);
+  const periodo = textoPeriodo(ano, mesFiltro, diaFiltro);
 
   async function fechar() {
     setOcupado(true);
@@ -82,7 +95,8 @@ export default function RankingPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
         <h1 className="text-titulo-pagina text-texto">Ranking de comportamento</h1>
         <div className="flex flex-wrap gap-2">
-          {gestao && (
+          {/* Não existe fechamento de um dia: o diário é só para acompanhar. */}
+          {gestao && !diario && (
             <Botao variante="contorno" icone={<Lock size={20} aria-hidden />} onClick={() => { setFalha(""); setConfirmando(true); }}>
               Fechar período
             </Botao>
@@ -103,13 +117,25 @@ export default function RankingPage() {
           <Select
             label="Período"
             value={tipo}
-            onChange={(e) => setTipo(e.target.value as "mensal" | "anual")}
+            onChange={(e) => setTipo(e.target.value as TipoPeriodo)}
             opcoes={[
+              { valor: "diario", rotulo: "Diário" },
               { valor: "mensal", rotulo: "Mensal" },
               { valor: "anual", rotulo: "Anual" },
             ]}
           />
-          <Select label="Ano" value={String(ano)} onChange={(e) => setAno(Number(e.target.value))} opcoes={ANOS.map((a) => ({ valor: String(a), rotulo: String(a) }))} />
+          {diario ? (
+            <Input
+              label="Dia"
+              name="dia"
+              type="date"
+              max={HOJE}
+              value={dataDia}
+              onChange={(e) => setDataDia(e.target.value || HOJE)}
+            />
+          ) : (
+            <Select label="Ano" value={String(anoEscolhido)} onChange={(e) => setAno(Number(e.target.value))} opcoes={ANOS.map((a) => ({ valor: String(a), rotulo: String(a) }))} />
+          )}
           {tipo === "mensal" && (
             <Select
               label="Mês"
@@ -146,13 +172,21 @@ export default function RankingPage() {
             <ul className="list-disc space-y-1 pl-5 text-corpo-sm text-texto">
               <li>
                 A nota de cada aluno é a <strong>média das estrelas</strong> que recebeu na chamada no período
-                {tipo === "mensal" ? " (no mês escolhido)" : " (no ano inteiro)"}. Presença sem estrelas, falta e aula
+                {diario ? " (no dia escolhido)" : tipo === "mensal" ? " (no mês escolhido)" : " (no ano inteiro)"}. Presença sem estrelas, falta e aula
                 cancelada não entram na média.
               </li>
               <li>
-                Para entrar, o aluno precisa de pelo menos <strong>{dados.minimoAvaliacoes}{" "}
-                {dados.minimoAvaliacoes === 1 ? "avaliação" : "avaliações"}</strong> no período. Assim, uma única aula
-                com 5 estrelas não coloca ninguém no topo.
+                {diario ? (
+                  <>
+                    Entra no ranking do dia quem <strong>recebeu estrelas</strong> naquele dia.
+                  </>
+                ) : (
+                  <>
+                    Para entrar, o aluno precisa de pelo menos <strong>{dados.minimoAvaliacoes}{" "}
+                    {dados.minimoAvaliacoes === 1 ? "avaliação" : "avaliações"}</strong> no período. Assim, uma única
+                    aula com 5 estrelas não coloca ninguém no topo.
+                  </>
+                )}
               </li>
               <li>
                 Cada turma tem o seu ranking. Empate na média: fica na frente quem tem mais avaliações e, depois, mais

@@ -2,12 +2,13 @@ import { api } from "@/services/api";
 import type { Paginado } from "@/types/api";
 import type { Fechamento, FechamentoResumo, Ranking } from "@/types/ranking";
 
-type FiltrosRanking = { ano: number; mes?: number; turmaId?: string };
+type FiltrosRanking = { ano: number; mes?: number; dia?: number; turmaId?: string };
 
-/** Sem `mes`, a API devolve o ranking anual. */
-export function buscarRanking({ ano, mes, turmaId }: FiltrosRanking) {
+/** Sem `mes`, a API devolve o ranking anual; com `mes` e `dia`, o de um dia só. */
+export function buscarRanking({ ano, mes, dia, turmaId }: FiltrosRanking) {
   const params = new URLSearchParams({ ano: String(ano), limite: "50" });
   if (mes) params.set("mes", String(mes));
+  if (mes && dia) params.set("dia", String(dia));
   if (turmaId) params.set("turmaId", turmaId);
   return api<Ranking>(`/rankings/comportamento?${params}`);
 }

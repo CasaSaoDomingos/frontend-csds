@@ -1,6 +1,6 @@
 /** Tipos do ranking de comportamento e dos fechamentos oficiais. */
 
-export type TipoRanking = "mensal" | "anual";
+export type TipoRanking = "diario" | "mensal" | "anual";
 
 export type ItemRanking = {
   /** Empate divide a posição: use sempre este campo, nunca o número da linha. */
@@ -32,6 +32,8 @@ export type Ranking = {
   tipo: TipoRanking;
   ano: number;
   mes: number | null;
+  /** Só no ranking diário. */
+  dia: number | null;
   /** true enquanto o período não terminou: o resultado ainda pode mudar. */
   parcial: boolean;
   limite: number;
