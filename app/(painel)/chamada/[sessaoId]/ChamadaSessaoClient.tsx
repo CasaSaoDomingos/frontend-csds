@@ -314,14 +314,6 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
             {formatarData(sessao.data)} ({sessao.horaInicio} – {sessao.horaFim})
           </p>
         </div>
-
-        <Botao
-          variante="contorno"
-          onClick={marcarTodosPresentes}
-          disabled={salvando || presencas.length === 0}
-        >
-          Marcar todos como presentes
-        </Botao>
       </div>
 
       <Cartao>
@@ -350,6 +342,16 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
           </div>
         </div>
       </Cartao>
+
+      <div>
+        <Botao
+          variante="contorno"
+          onClick={marcarTodosPresentes}
+          disabled={salvando || presencas.length === 0}
+        >
+          Marcar todos como presentes
+        </Botao>
+      </div>
 
       {erroSalvar && <MensagemErro mensagem={erroSalvar} />}
 

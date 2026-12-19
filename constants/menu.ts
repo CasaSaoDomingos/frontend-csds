@@ -49,6 +49,12 @@ export const ITENS_MENU: ItemMenu[] = [
         icone: Users
     },
     {
+        titulo: "Matrículas",
+        rota: ROTAS.matriculas,
+        perfis: gestao,
+        icone: ClipboardList
+    },
+    {
         titulo: "Oficinas",
         rota: ROTAS.oficinas,
         perfis: todos,
@@ -59,12 +65,6 @@ export const ITENS_MENU: ItemMenu[] = [
         rota: ROTAS.turmas,
         perfis: gestao,
         icone: School
-    },
-    {
-        titulo: "Matrículas",
-        rota: ROTAS.matriculas,
-        perfis: gestao,
-        icone: ClipboardList
     },
     {
         titulo: "Calendário",

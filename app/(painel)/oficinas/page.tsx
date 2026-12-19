@@ -61,6 +61,7 @@ export default function OficinasPage() {
   const [descricao, setDescricao] = useState("");
   const [local, setLocal] = useState("");
   const [categoria, setCategoria] = useState("");
+  const [ativa, setAtiva] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erroFormulario, setErroFormulario] = useState("");
 
@@ -84,6 +85,7 @@ export default function OficinasPage() {
     setDescricao(oficina.descricao ?? "");
     setLocal(oficina.local ?? "");
     setCategoria(oficina.categoria ?? "");
+    setAtiva(oficina.ativa);
     setErroFormulario("");
     setModalFormularioAberto(true);
   }
@@ -107,6 +109,7 @@ export default function OficinasPage() {
           descricao: descricao.trim() || null,
           local: local.trim() || null,
           categoria: categoria || null,
+          ativa,
         });
       } else {
         await criarOficina(payload);
@@ -352,6 +355,18 @@ export default function OficinasPage() {
               className="w-full rounded-input border border-divisor bg-superficie px-3 py-2 text-corpo text-texto outline-none focus:border-primaria"
             />
           </div>
+
+          {oficinaEmEdicao && (
+            <label className="flex items-center gap-2 text-corpo text-texto">
+              <input
+                type="checkbox"
+                name="ativa"
+                checked={ativa}
+                onChange={(e) => setAtiva(e.target.checked)}
+              />
+              Ativa
+            </label>
+          )}
 
           <div className="flex justify-end gap-2 pt-2">
             <Botao
