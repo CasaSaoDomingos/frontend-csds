@@ -28,12 +28,15 @@ export function listarMedicoes(filtros: FiltrosMedicoes = {}) {
   return api<Paginado<Medicao>>(`/nutricao/registros?${params}`);
 }
 
-export async function registrarMedicao(medicao: NovaMedicao) {
-  const resposta = await api<{ registro: Medicao }>("/nutricao/registros", {
+/**
+ * Registra a medição. Se o IMC ficou menor que o da medição anterior, a API abre um alerta
+ * sozinha e o devolve em `alerta`.
+ */
+export function registrarMedicao(medicao: NovaMedicao) {
+  return api<{ registro: Medicao; alerta: AlertaNutricional | null }>("/nutricao/registros", {
     method: "POST",
     body: medicao,
   });
-  return resposta.registro;
 }
 
 export function excluirMedicao(id: string) {

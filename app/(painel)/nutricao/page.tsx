@@ -8,8 +8,8 @@ import { excluirMedicao, listarMedicoes, registrarMedicao } from "@/services/nut
 import { formatarData } from "@/lib/datas";
 import { formatarNumero } from "@/lib/numeros";
 import { ROTAS } from "@/constants/rotas";
-import type { Medicao } from "@/types/nutricao";
-import { Botao } from "@/components/ui/Botao";
+import type { AlertaNutricional, Medicao } from "@/types/nutricao";
+import { Botao, classesBotao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
 import { Cartao } from "@/components/ui/Cartao";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
@@ -34,6 +34,8 @@ export default function MedicoesPage() {
   );
 
   const [novaAberta, setNovaAberta] = useState(false);
+  /** Alerta que a última medição abriu (queda do IMC), para avisar na tela. */
+  const [alertaAberto, setAlertaAberto] = useState<AlertaNutricional | null>(null);
   const [paraExcluir, setParaExcluir] = useState<Medicao | null>(null);
   const [falha, setFalha] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -44,12 +46,13 @@ export default function MedicoesPage() {
     setOcupado(true);
     setFalha("");
     try {
-      await registrarMedicao({
+      const { alerta } = await registrarMedicao({
         criancaId: String(form.get("criancaId")),
         pesoKg: Number(form.get("pesoKg")),
         alturaM: Number(form.get("alturaM")),
         data: String(form.get("data")) || undefined,
       });
+      setAlertaAberto(alerta);
       setNovaAberta(false);
       recarregar();
     } catch (e) {
@@ -109,7 +112,7 @@ export default function MedicoesPage() {
   ];
 
   return (
-    <section className="grid gap-4">
+    <section className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-titulo-pagina text-texto">Nutrição</h1>
         <Botao
@@ -123,6 +126,23 @@ export default function MedicoesPage() {
         </Botao>
       </div>
       <AbasNutricao />
+
+      {alertaAberto && (
+        <div role="status" className="flex flex-wrap items-start justify-between gap-3 rounded-input bg-ambar-suave p-4 text-corpo-sm text-texto">
+          <div className="grid gap-1">
+            <p className="font-bold">Alerta aberto para {alertaAberto.crianca.nome}</p>
+            <p>{alertaAberto.descricao}</p>
+          </div>
+          <div className="flex gap-2">
+            <Link href={`${ROTAS.nutricao}/alertas`} className={classesBotao("contorno", "pequeno")}>
+              Ver alertas
+            </Link>
+            <Botao variante="fantasma" tamanho="pequeno" onClick={() => setAlertaAberto(null)}>
+              Fechar aviso
+            </Botao>
+          </div>
+        </div>
+      )}
 
       <Cartao>
         <div className="mb-4 max-w-sm">

@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Plus } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { criarAlerta, listarAlertas, resolverAlerta } from "@/services/nutricao";
 import { formatarDataHora } from "@/lib/datas";
+import { ROTAS } from "@/constants/rotas";
 import type { AlertaNutricional } from "@/types/nutricao";
 import { AreaTexto } from "@/components/ui/AreaTexto";
 import { Badge } from "@/components/ui/Badge";
@@ -26,9 +28,15 @@ const MAX_DESCRICAO = 1000;
 export default function AlertasPage() {
   const alunos = useAlunosAtivos();
   const [situacao, setSituacao] = useState<"abertos" | "resolvidos">("abertos");
+  const [criancaId, setCriancaId] = useState("");
   const [pagina, setPagina] = useState(1);
-  const { dados, erro, carregando, recarregar } = useConsulta(["alertas-nutricao", situacao, pagina], () =>
-    listarAlertas({ resolvido: situacao === "resolvidos", page: pagina, limit: POR_PAGINA }),
+  const { dados, erro, carregando, recarregar } = useConsulta(["alertas-nutricao", situacao, criancaId, pagina], () =>
+    listarAlertas({
+      resolvido: situacao === "resolvidos",
+      criancaId: criancaId || undefined,
+      page: pagina,
+      limit: POR_PAGINA,
+    }),
   );
 
   const [novoAberto, setNovoAberto] = useState(false);
@@ -72,7 +80,15 @@ export default function AlertasPage() {
 
   const colunas: ColunaTabela<AlertaNutricional>[] = [
     { chave: "criadoEm", cabecalho: "Criado em", renderizar: (a) => formatarDataHora(a.createdAt) },
-    { chave: "aluno", cabecalho: "Aluno", renderizar: (a) => a.crianca.nome },
+    {
+      chave: "aluno",
+      cabecalho: "Aluno",
+      renderizar: (a) => (
+        <Link href={`${ROTAS.nutricao}/alunos/${a.crianca.id}`} className="font-bold text-secundaria hover:underline">
+          {a.crianca.nome}
+        </Link>
+      ),
+    },
     { chave: "descricao", cabecalho: "Descrição", renderizar: (a) => <span className="whitespace-pre-line">{a.descricao}</span> },
     {
       chave: "situacao",
@@ -110,7 +126,7 @@ export default function AlertasPage() {
   ];
 
   return (
-    <section className="grid gap-4">
+    <section className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-titulo-pagina text-texto">Nutrição</h1>
         <Botao
@@ -126,8 +142,27 @@ export default function AlertasPage() {
       </div>
       <AbasNutricao />
 
+      <Cartao titulo="Como funcionam os alertas">
+        <p className="text-corpo-sm text-texto">
+          Um alerta avisa que um aluno precisa de atenção da nutrição. Ele fica em <strong>Abertos</strong> até alguém
+          marcar como resolvido, e o sistema guarda quem resolveu e quando.
+        </p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-corpo-sm text-texto">
+          <li>
+            <strong>Automático:</strong> ao registrar uma medição, o sistema calcula o IMC e compara com o da medição
+            anterior do aluno. Se o <strong>IMC caiu</strong>, ele abre o alerta sozinho, com os dois IMCs, o peso, a
+            altura e as datas. O IMC também cai quando a criança cresce sem ganhar peso, por isso a altura aparece
+            junto.
+          </li>
+          <li>
+            <strong>Manual:</strong> a coordenação abre pelo botão <strong>Novo alerta</strong> para qualquer outra
+            preocupação, como recusa alimentar ou um relato da família.
+          </li>
+        </ul>
+      </Cartao>
+
       <Cartao>
-        <div className="mb-4 max-w-xs">
+        <div className="mb-4 grid max-w-2xl gap-4 sm:grid-cols-2">
           <Select
             label="Situação"
             value={situacao}
@@ -137,6 +172,16 @@ export default function AlertasPage() {
             ]}
             onChange={(e) => {
               setSituacao(e.target.value as "abertos" | "resolvidos");
+              setPagina(1);
+            }}
+          />
+          <Select
+            label="Aluno"
+            placeholder="Todos os alunos"
+            value={criancaId}
+            opcoes={alunos}
+            onChange={(e) => {
+              setCriancaId(e.target.value);
               setPagina(1);
             }}
           />
