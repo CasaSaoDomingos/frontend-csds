@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSessao } from "@/contexts/SessaoContext";
+import { useFiltroDaUrl } from "@/hooks/useFiltroDaUrl";
 import { useConsulta } from "@/hooks/useConsulta";
 import { listarAlunos } from "@/services/alunos";
 import { listarTurmas } from "@/services/turmas";
@@ -21,6 +22,8 @@ import type { AlunoResumo } from "@/types/aluno";
 
 const ITENS_POR_PAGINA = 10;
 
+const SEM_TURMA = "sem-turma";
+
 export default function PaginaAlunos() {
   const router = useRouter();
   const { usuario } = useSessao();
@@ -29,7 +32,8 @@ export default function PaginaAlunos() {
 
   // Filtros
   const [busca, setBusca] = useState("");
-  const [turmaId, setTurmaId] = useState("");
+  // "sem-turma" chega do painel (cartão "Crianças sem turma").
+  const [turmaId, setTurmaId] = useFiltroDaUrl<string>("turma", "");
   const [ativo, setAtivo] = useState("true");
   const [bairro, setBairro] = useState("");
   const [bolsaFamilia, setBolsaFamilia] = useState("");
@@ -40,7 +44,8 @@ export default function PaginaAlunos() {
 
   const consulta = {
     q: busca.trim() || undefined,
-    turmaId: turmaId || undefined,
+    turmaId: turmaId && turmaId !== SEM_TURMA ? turmaId : undefined,
+    semTurma: turmaId === SEM_TURMA ? "true" : undefined,
     ativo: ativo || undefined,
     // Regra LGPD: professor nunca envia filtros socioeconômicos (evita 403)
     bairro: podeGerenciar ? bairro.trim() || undefined : undefined,
@@ -53,9 +58,10 @@ export default function PaginaAlunos() {
     listarAlunos(consulta),
   );
 
-  const opcoesTurmas = (turmas ?? [])
-    .filter((t) => t.ativa)
-    .map((t) => ({ valor: t.id, rotulo: t.nome }));
+  const opcoesTurmas = [
+    { valor: SEM_TURMA, rotulo: "Sem turma" },
+    ...(turmas ?? []).filter((t) => t.ativa).map((t) => ({ valor: t.id, rotulo: t.nome })),
+  ];
 
   function limparFiltros() {
     setBusca("");

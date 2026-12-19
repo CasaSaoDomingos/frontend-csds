@@ -11,8 +11,8 @@ import { useVoltar, type DestinoVoltar } from "@/hooks/useVoltar";
  * topo, acima do título, e diz para onde leva: a página de onde a pessoa veio ou, se ela entrou
  * direto, a página `padrao`.
  */
-export function BotaoVoltar({ padrao }: { padrao: DestinoVoltar }) {
-  const { destino, voltar } = useVoltar(padrao);
+export function BotaoVoltar({ padrao, fixo }: { padrao: DestinoVoltar; fixo?: boolean }) {
+  const { destino, voltar } = useVoltar(padrao, { fixo });
 
   function aoClicar(evento: MouseEvent<HTMLAnchorElement>) {
     // Ctrl/Cmd + clique ou botão do meio: deixa o navegador abrir em outra aba.

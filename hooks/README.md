@@ -13,6 +13,7 @@ Exemplos: `useDebounce.ts` (esperar o usuário parar de digitar na busca), `useP
 Hooks que já existem no projeto, além do `useConsulta` (abaixo):
 
 - `useVoltar`: destino e texto do botão "Voltar" (veja `components/layout/README.md`);
+- `useFiltroDaUrl`: valor inicial de um filtro vindo do endereço, como `/relatos?status=NOVO` aberto por um cartão do painel;
 - `useMatricularEmOficinas`: dados e envio do formulário de matrícula em várias oficinas.
 
 ## Buscar dados da API: `useConsulta`

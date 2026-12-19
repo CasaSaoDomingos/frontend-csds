@@ -36,6 +36,11 @@ import { CartaoMetrica } from "@/components/ui/CartaoMetrica";
 <CartaoMetrica titulo="Alunos ativos" valor={128} icone={<Users size={20} aria-hidden />} />
 ```
 
+No painel, todo `CartaoMetrica` é clicável e leva aos itens que ele conta:
+
+- `href`: abre uma página, já filtrada (ex.: `/alunos?turma=sem-turma&origem=painel`);
+- `aoClicar`: abre algo na própria tela, quando não há uma página com aquela lista (ex.: as chamadas pendentes, num modal).
+
 **Regras:**
 
 | Regra | Como |

@@ -32,21 +32,25 @@ export function nomeDaPagina(caminho: string): string | null {
  * "Voltar" das páginas internas. Se a pessoa veio de outra página do painel, volta no histórico
  * (a lista anterior reaparece com os mesmos filtros e a mesma rolagem). Se entrou direto, vai
  * para `padrao`, a página "pai".
+ * Com `fixo`, o destino é sempre `padrao`: volta no histórico só se a página anterior for ela.
  */
-export function useVoltar(padrao: DestinoVoltar) {
+export function useVoltar(padrao: DestinoVoltar, { fixo = false }: { fixo?: boolean } = {}) {
   const router = useRouter();
   const caminho = usePathname();
   // Página anterior no histórico da aba. No servidor (e na hidratação) não há histórico: null.
   const caminhoAnterior = useSyncExternalStore(assinarHistorico, () => paginaAnterior(caminho), () => null);
   // Só conta se for uma página do painel (não o login nem o site, por exemplo).
   const nomeAnterior = caminhoAnterior ? nomeDaPagina(caminhoAnterior) : null;
-  const anterior = caminhoAnterior && nomeAnterior ? { href: caminhoAnterior, nome: nomeAnterior } : null;
+  const qualquerAnterior = caminhoAnterior && nomeAnterior ? { href: caminhoAnterior, nome: nomeAnterior } : null;
+  const anterior = fixo && qualquerAnterior?.href !== padrao.href ? null : qualquerAnterior;
 
   const destino = anterior ?? padrao;
 
   function voltar() {
     if (anterior) {
       router.back();
+    } else if (fixo) {
+      router.push(padrao.href);
     } else {
       // Sem página anterior no painel: troca esta pela "pai", sem deixar um "avançar" estranho.
       router.replace(padrao.href);

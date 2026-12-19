@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { FileDown } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
+import { useFiltroDaUrl } from "@/hooks/useFiltroDaUrl";
 import { formatarData } from "@/lib/datas";
 import { exportarPdf } from "@/lib/pdf";
 import { buscarTodosRelatos, listarRelatos } from "@/services/relatos";
@@ -44,7 +45,12 @@ function descreverFiltros(status: StatusRelato | "", de: string, ate: string) {
 }
 
 export default function RelatosPage() {
-  const [statusFiltro, setStatusFiltro] = useState<StatusRelato | "">("");
+  // ?status=NOVO chega do painel (cartão "Relatos comportamentais novos").
+  const [statusFiltro, setStatusFiltro] = useFiltroDaUrl<StatusRelato | "">("status", "", [
+    "NOVO",
+    "LIDO",
+    "CONTATO_REALIZADO",
+  ]);
   const [dataInicio, setDataInicio] = useState("");
   const [dataFim, setDataFim] = useState("");
   const [pagina, setPagina] = useState(1);

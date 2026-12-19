@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useConsulta } from "@/hooks/useConsulta";
+import { useFiltroDaUrl } from "@/hooks/useFiltroDaUrl";
 import { listarUsuarios, salvarUsuario, desativarUsuario } from "@/services/usuarios";
 import { formatarDataHora } from "@/lib/datas";
 import { Badge } from "@/components/ui/Badge";
@@ -22,6 +23,14 @@ const NOMES_PERFIL: Record<Perfil, string> = {
 
 export default function Usuarios() {
   const { dados, erro, carregando, recarregar } = useConsulta("usuarios", listarUsuarios);
+  // Chegam do painel (ex.: ?perfil=PROFESSOR ou ?situacao=inativos).
+  const [perfil, setPerfil] = useFiltroDaUrl<Perfil | "">("perfil", "", ["ADMIN", "COORDENADOR", "PROFESSOR"]);
+  const [situacao, setSituacao] = useFiltroDaUrl<"" | "ativos" | "inativos">("situacao", "", ["ativos", "inativos"]);
+  const filtrados = (dados ?? []).filter(
+    (usuario) =>
+      (!perfil || usuario.role === perfil) &&
+      (!situacao || usuario.ativo === (situacao === "ativos")),
+  );
   const [editando, setEditando] = useState<Usuario | null>(null);
   const [aberto, setAberto] = useState(false);
   const [falha, setFalha] = useState("");
@@ -99,9 +108,30 @@ export default function Usuarios() {
         <h1 className="text-titulo-pagina">Usuários</h1>
         <Botao onClick={() => abrir(null)}>Cadastrar usuário</Botao>
       </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Select
+          label="Perfil"
+          placeholder="Todos"
+          value={perfil}
+          onChange={(e) => setPerfil(e.target.value as Perfil | "")}
+          opcoes={Object.entries(NOMES_PERFIL).map(([valor, rotulo]) => ({ valor, rotulo }))}
+        />
+        <Select
+          label="Situação"
+          placeholder="Todas"
+          value={situacao}
+          onChange={(e) => setSituacao(e.target.value as "" | "ativos" | "inativos")}
+          opcoes={[
+            { valor: "ativos", rotulo: "Ativos" },
+            { valor: "inativos", rotulo: "Inativos" },
+          ]}
+        />
+      </div>
       {falha && !aberto && <MensagemErro mensagem={falha} />}
-      {carregando ? <Carregando /> : erro ? <MensagemErro mensagem={erro} /> : !dados?.length ? <p>Nenhum usuário cadastrado.</p> : (
-        <Tabela colunas={colunas} dados={dados} extrairChave={(usuario) => usuario.id} />
+      {carregando ? <Carregando /> : erro ? <MensagemErro mensagem={erro} /> : !dados?.length ? <p>Nenhum usuário cadastrado.</p> : !filtrados.length ? (
+        <p>Nenhum usuário com esses filtros.</p>
+      ) : (
+        <Tabela colunas={colunas} dados={filtrados} extrairChave={(usuario) => usuario.id} />
       )}
       <Modal aberto={aberto} aoFechar={() => setAberto(false)} titulo={editando ? "Editar usuário" : "Cadastrar usuário"}>
         <form key={editando?.id ?? "novo"} onSubmit={enviar} className="grid max-h-[75vh] gap-3 overflow-y-auto">

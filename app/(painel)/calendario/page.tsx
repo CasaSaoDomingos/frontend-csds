@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useSessao } from "@/contexts/SessaoContext";
 import { useAtualizarConsultas, useConsulta } from "@/hooks/useConsulta";
@@ -30,7 +31,13 @@ export default function CalendarioPage() {
   const podeEditar = usuario?.role === "ADMIN" || usuario?.role === "COORDENADOR";
 
   const [abaAtiva, setAbaAtiva] = useState<AbaCalendario>("SEMANA");
-  const [domingoSemana, setDomingoSemana] = useState<Date>(() => inicioDaSemana(new Date()));
+  // ?data=AAAA-MM-DD abre a semana daquele dia (ex.: uma aula sem professor, vinda do painel).
+  const parametros = useSearchParams();
+  const [domingoSemana, setDomingoSemana] = useState<Date>(() => {
+    const data = parametros.get("data");
+    const dia = data && /^\d{4}-\d{2}-\d{2}$/.test(data) ? new Date(`${data}T12:00:00`) : new Date();
+    return inicioDaSemana(Number.isNaN(dia.getTime()) ? new Date() : dia);
+  });
   const [filtros, setFiltros] = useState<FiltrosSemana>({ turmaId: "", oficinaId: "" });
 
   // Listas de apoio (selects e professores)
