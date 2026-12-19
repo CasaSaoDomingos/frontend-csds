@@ -14,6 +14,10 @@ Depois é só abrir http://localhost:3000.
 
 O `.env.local` guarda as configurações da sua máquina, como o endereço da API, e não vai para o Git. O `.env.example` mostra o que precisa ter nele. Para as telas funcionarem, o [backend](https://github.com/CasaSaoDomingos/backend-csds) precisa estar rodando na porta 3333.
 
+## Dados para testar
+
+Para ver as telas cheias de dados fictícios (alunos, aulas com chamada, ranking, relatos, nutrição), rode a demonstração do [database-csds](https://github.com/CasaSaoDomingos/database-csds) no mesmo banco do backend: `npm run db:seed:demo`. Os usuários e a senha de teste estão no README de lá. Para apagar tudo e deixar só o administrador: `npm run db:limpar -- --confirmar`.
+
 ## Organização das pastas
 
 Cada pasta tem um `README.md` explicando o que vai nela. Resumo:

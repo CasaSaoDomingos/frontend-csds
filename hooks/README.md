@@ -10,6 +10,11 @@ Exemplos: `useDebounce.ts` (esperar o usuário parar de digitar na busca), `useP
 - Hooks só funcionam em componentes do cliente (arquivos com `"use client"` no topo).
 - Se a função não usa nenhum hook do React, ela não é um hook: vai para `lib/`.
 
+Hooks que já existem no projeto, além do `useConsulta` (abaixo):
+
+- `useVoltar`: destino e texto do botão "Voltar" (veja `components/layout/README.md`);
+- `useMatricularEmOficinas`: dados e envio do formulário de matrícula em várias oficinas.
+
 ## Buscar dados da API: `useConsulta`
 
 Toda tela que lê dados da API usa o `useConsulta`, que roda sobre o [SWR](https://swr.vercel.app/pt-BR):

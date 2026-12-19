@@ -10,6 +10,15 @@ Exemplos: `Botao.tsx`, `Input.tsx`, `Select.tsx`, `Cartao.tsx`, `CartaoMetrica.t
 - Variações via props (`variante="primaria" | "secundaria"`, `tamanho="sm" | "md"`), não criando um componente novo para cada caso.
 - Antes de criar um, veja se já não existe aqui.
 
+## Exportar PDF
+
+O PDF sai pela janela de impressão do navegador ("Salvar como PDF"), sem biblioteca extra. A função fica em `lib/pdf.ts`.
+
+- **A tela inteira:** `exportarPdf("Ranking - dezembro 2026")`. O texto vira o nome sugerido do arquivo.
+- **Uma parte só:** envolva a parte em `<SecaoPdf titulo="..." detalhe="filtros">` e coloque um `<BotaoPdf nomeArquivo="..." descricao="..." />` dentro dela. No PDF sai só essa seção, com o título e o detalhe no topo.
+- **O que não vai para o papel:** botões, abas e filtros levam `print:hidden`.
+- **O que só vai para o papel:** cabeçalhos ou listas completas levam `hidden print:block`. Ex.: o histórico e a lista de relatos imprimem todos os registros, não só a página que está na tela (`HistoricoParaImpressao`, `RelatosParaImpressao`).
+
 ## Ícones
 
 O padrão é o [Lucide](https://lucide.dev) (`lucide-react`). Para achar um ícone, pesquise em inglês no site (ex.: "user", "calendar", "plus") e importe pelo nome que aparece lá:
