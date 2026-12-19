@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { X } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
 import { buscarParametros, salvarParametros } from "@/services/parametros";
+import { listarOficinas } from "@/services/oficinas";
 import { formatarDataHora } from "@/lib/datas";
 import type { ParametrosSistema as Parametros } from "@/types/parametros";
 import { Botao } from "@/components/ui/Botao";
@@ -46,10 +47,22 @@ function Formulario({ parametros, salvo, aoSalvar, aoEditar }: FormularioProps) 
   const [novaCategoria, setNovaCategoria] = useState("");
   const [falha, setFalha] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  // Categoria usada por alguma oficina (ativa ou não) não pode sair da lista: o botão de remover
+  // fica travado com o nome da oficina, em vez de a API recusar ao salvar.
+  const { dados: oficinas } = useConsulta("oficinas", listarOficinas);
+  const oficinaQueUsa = (categoria: string) => oficinas?.find((oficina) => oficina.categoria === categoria)?.nome;
 
   function adicionarCategoria() {
-    const nome = novaCategoria.trim();
+    const nome = novaCategoria.trim().replace(/\s+/g, " ");
     if (!nome) return;
+    if (nome.length < 2) {
+      setFalha("A categoria precisa ter pelo menos 2 caracteres.");
+      return;
+    }
+    if (categorias.length >= 30) {
+      setFalha("Cadastre no máximo 30 categorias de oficina.");
+      return;
+    }
     if (categorias.some((c) => c.toLowerCase() === nome.toLowerCase())) {
       setFalha(`A categoria "${nome}" já está na lista.`);
       return;
@@ -62,19 +75,32 @@ function Formulario({ parametros, salvo, aoSalvar, aoEditar }: FormularioProps) 
   async function salvar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const form = new FormData(evento.currentTarget);
+    const inicio = String(form.get("inicio") ?? "");
+    const fim = String(form.get("fim") ?? "");
+    const idadeMinima = numeroOuNulo(form.get("idadeMinima"));
+    const idadeMaxima = numeroOuNulo(form.get("idadeMaxima"));
+    // As mesmas regras da API, conferidas aqui para avisar sem mandar o pedido.
+    if (inicio && fim && inicio >= fim) {
+      setFalha("O início do ano letivo deve ser antes do fim.");
+      return;
+    }
+    if (idadeMinima !== null && idadeMaxima !== null && idadeMinima > idadeMaxima) {
+      setFalha("A idade mínima deve ser menor ou igual à idade máxima.");
+      return;
+    }
     setOcupado(true);
     setFalha("");
     try {
       await salvarParametros({
         anoLetivo: {
-          inicio: String(form.get("inicio")) || null,
-          fim: String(form.get("fim")) || null,
+          inicio: inicio || null,
+          fim: fim || null,
         },
         limiteFaltas: Number(form.get("limiteFaltas")),
         categoriasOficina: categorias,
         regrasMatricula: {
-          idadeMinima: numeroOuNulo(form.get("idadeMinima")),
-          idadeMaxima: numeroOuNulo(form.get("idadeMaxima")),
+          idadeMinima,
+          idadeMaxima,
           maxOficinasPorCrianca: numeroOuNulo(form.get("maxOficinas")),
         },
       });
@@ -117,19 +143,28 @@ function Formulario({ parametros, salvo, aoSalvar, aoEditar }: FormularioProps) 
           <legend className="mb-2 text-corpo font-bold text-texto">Categorias de oficina</legend>
           {categorias.length ? (
             <ul className="flex flex-wrap gap-2">
-              {categorias.map((categoria) => (
-                <li key={categoria} className="flex items-center gap-1 rounded-botao-sm bg-fundo px-3 py-1 text-corpo-sm text-texto">
-                  {categoria}
-                  <button
-                    type="button"
-                    aria-label={`Remover a categoria ${categoria}`}
-                    className="rounded-botao-sm p-0.5 text-texto-secundario hover:text-perigo"
-                    onClick={() => setCategorias(categorias.filter((c) => c !== categoria))}
-                  >
-                    <X size={16} aria-hidden />
-                  </button>
-                </li>
-              ))}
+              {categorias.map((categoria) => {
+                const emUso = oficinaQueUsa(categoria);
+                return (
+                  <li key={categoria} className="flex items-center gap-1 rounded-botao-sm bg-fundo px-3 py-1 text-corpo-sm text-texto">
+                    {categoria}
+                    {emUso ? (
+                      <span className="text-texto-secundario" title={`Em uso pela oficina ${emUso}`}>
+                        · em uso
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={`Remover a categoria ${categoria}`}
+                        className="rounded-botao-sm p-0.5 text-texto-secundario hover:text-perigo"
+                        onClick={() => setCategorias(categorias.filter((c) => c !== categoria))}
+                      >
+                        <X size={16} aria-hidden />
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="text-corpo-sm text-texto-secundario">Nenhuma categoria: a oficina fica sem categoria.</p>
@@ -154,7 +189,7 @@ function Formulario({ parametros, salvo, aoSalvar, aoEditar }: FormularioProps) 
             </Botao>
           </div>
           <p className="text-corpo-sm text-texto-secundario">
-            Uma categoria em uso por alguma oficina não pode ser removida: a API avisa ao salvar.
+            Categoria marcada como &quot;em uso&quot; tem oficina usando: troque a categoria da oficina antes de removê-la.
           </p>
         </fieldset>
 

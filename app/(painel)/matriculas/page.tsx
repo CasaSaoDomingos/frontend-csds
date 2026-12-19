@@ -102,6 +102,15 @@ export default function MatriculasPage() {
     matricula: Matricula,
     novoStatus: StatusMatricula,
   ) {
+    // Matrícula de oficina desativada não volta a ficar ativa: avisa aqui,
+    // sem mandar para a API um pedido que ela já vai recusar.
+    if (novoStatus === "ATIVA" && !matricula.oficina.ativa) {
+      setErroAcao(
+        `A oficina ${matricula.oficina.nome} está desativada. Reative a oficina em Oficinas (Editar → Ativa) antes de reativar a matrícula.`,
+      );
+      return;
+    }
+
     setAlterandoStatusId(matricula.id);
     setErroAcao("");
 
