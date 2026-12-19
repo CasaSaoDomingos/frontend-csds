@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { FileDown } from "lucide-react";
 import { useConsulta } from "@/hooks/useConsulta";
+import { useFiltroDaUrl } from "@/hooks/useFiltroDaUrl";
 import { formatarData } from "@/lib/datas";
-import { listarRelatos } from "@/services/relatos";
+import { exportarPdf } from "@/lib/pdf";
+import { buscarTodosRelatos, listarRelatos } from "@/services/relatos";
 import type { Relato, StatusRelato } from "@/types/relato";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
@@ -15,6 +19,8 @@ import { Input } from "@/components/ui/Input";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { Paginacao } from "@/components/ui/Paginacao";
 import { Select, type OpcaoSelect } from "@/components/ui/Select";
+import { RelatosParaImpressao } from "./_components/RelatosParaImpressao";
+import { rotuloStatus, varianteStatus } from "./_components/statusRelato";
 
 const LIMITE_POR_PAGINA = 10;
 
@@ -24,20 +30,27 @@ const OPCOES_STATUS: OpcaoSelect[] = [
   { valor: "CONTATO_REALIZADO", rotulo: "Contato realizado" },
 ];
 
-function varianteStatus(status: StatusRelato) {
-  if (status === "CONTATO_REALIZADO") return "sucesso" as const;
-  if (status === "LIDO") return "info" as const;
-  return "aviso" as const;
-}
-
-function rotuloStatus(status: StatusRelato) {
-  if (status === "CONTATO_REALIZADO") return "Contato realizado";
-  if (status === "LIDO") return "Lido";
-  return "Novo";
+/** Os filtros em texto, para o topo do PDF. */
+function descreverFiltros(status: StatusRelato | "", de: string, ate: string) {
+  const textoStatus = status ? `Status: ${rotuloStatus(status)}` : "Todos os status";
+  const periodo =
+    de && ate
+      ? `De ${formatarData(de)} até ${formatarData(ate)}`
+      : de
+        ? `A partir de ${formatarData(de)}`
+        : ate
+          ? `Até ${formatarData(ate)}`
+          : "Todo o período";
+  return `${textoStatus} · ${periodo}`;
 }
 
 export default function RelatosPage() {
-  const [statusFiltro, setStatusFiltro] = useState<StatusRelato | "">("");
+  // ?status=NOVO chega do painel (cartão "Relatos comportamentais novos").
+  const [statusFiltro, setStatusFiltro] = useFiltroDaUrl<StatusRelato | "">("status", "", [
+    "NOVO",
+    "LIDO",
+    "CONTATO_REALIZADO",
+  ]);
   const [dataInicio, setDataInicio] = useState("");
   const [dataFim, setDataFim] = useState("");
   const [pagina, setPagina] = useState(1);
@@ -56,6 +69,32 @@ export default function RelatosPage() {
   const totalItens = dados?.total ?? 0;
   const totalPaginas = dados?.totalPaginas ?? 1;
 
+  // PDF da lista: busca todos os relatos dos filtros (não só esta página) e abre a impressão.
+  const refImpressao = useRef<HTMLDivElement>(null);
+  const [relatosImpressao, setRelatosImpressao] = useState<Relato[] | null>(null);
+  const [preparandoPdf, setPreparandoPdf] = useState(false);
+  const [erroPdf, setErroPdf] = useState("");
+  const filtrosEmTexto = descreverFiltros(statusFiltro, dataInicio, dataFim);
+
+  async function exportarLista() {
+    setPreparandoPdf(true);
+    setErroPdf("");
+    try {
+      const todos = await buscarTodosRelatos({
+        status: statusFiltro,
+        de: dataInicio || undefined,
+        ate: dataFim || undefined,
+      });
+      // Desenha o documento antes de abrir a impressão.
+      flushSync(() => setRelatosImpressao(todos));
+      exportarPdf("Relatos de comportamento", refImpressao.current);
+    } catch (err) {
+      setErroPdf(err instanceof Error ? err.message : "Não foi possível preparar o PDF dos relatos.");
+    } finally {
+      setPreparandoPdf(false);
+    }
+  }
+
   function limparFiltros() {
     setStatusFiltro("");
     setDataInicio("");
@@ -65,15 +104,29 @@ export default function RelatosPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-titulo-pagina text-texto">
-          Relatos de comportamento
-        </h1>
-        <p className="mt-1 text-corpo-sm text-texto-secundario">
-          Acompanhe os relatos registrados durante as aulas e o andamento com as
-          famílias.
-        </p>
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        <div>
+          <h1 className="text-titulo-pagina text-texto">
+            Relatos de comportamento
+          </h1>
+          <p className="mt-1 text-corpo-sm text-texto-secundario">
+            Acompanhe os relatos registrados durante as aulas e o andamento com as
+            famílias.
+          </p>
+        </div>
+        <Botao
+          variante="contorno"
+          className="shrink-0 self-start"
+          icone={<FileDown size={20} aria-hidden />}
+          onClick={exportarLista}
+          disabled={preparandoPdf || totalItens === 0}
+          title="Todos os relatos dos filtros escolhidos, não só os desta página"
+        >
+          {preparandoPdf ? "Preparando PDF..." : "Exportar PDF"}
+        </Botao>
       </div>
+
+      {erroPdf && <MensagemErro mensagem={erroPdf} />}
 
       <Cartao>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
@@ -177,6 +230,10 @@ export default function RelatosPage() {
             }}
           />
         </div>
+      )}
+
+      {relatosImpressao && (
+        <RelatosParaImpressao ref={refImpressao} relatos={relatosImpressao} filtros={filtrosEmTexto} />
       )}
     </div>
   );

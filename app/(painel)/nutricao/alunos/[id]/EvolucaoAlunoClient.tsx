@@ -23,6 +23,8 @@ import { MensagemErro } from "@/components/ui/MensagemErro";
 import { Tabela, type ColunaTabela } from "@/components/ui/Tabela";
 import { BlocoMetas } from "./_components/BlocoMetas";
 import { BlocoPlano } from "./_components/BlocoPlano";
+import { destinoDoMenu } from "@/hooks/useVoltar";
+import { BotaoVoltar } from "@/components/layout/BotaoVoltar";
 
 const colunas: ColunaTabela<Medicao>[] = [
   { chave: "data", cabecalho: "Data", renderizar: (m) => formatarData(m.data) },
@@ -42,8 +44,17 @@ export default function EvolucaoAlunoClient() {
     ]),
   );
 
+  const voltar = <BotaoVoltar padrao={destinoDoMenu(ROTAS.nutricao)} />;
+
   if (carregando) return <Carregando />;
-  if (erro || !dados) return <MensagemErro mensagem={erro || "Aluno não encontrado."} />;
+  if (erro || !dados) {
+    return (
+      <div className="flex flex-col gap-4">
+        {voltar}
+        <MensagemErro mensagem={erro || "Aluno não encontrado."} />
+      </div>
+    );
+  }
 
   const [aluno, { data: medicoes }, { data: alertas }] = dados;
   const primeira = medicoes[0];
@@ -60,6 +71,7 @@ export default function EvolucaoAlunoClient() {
       </div>
 
       {/* Só aparece na tela */}
+      {voltar}
       <div className="flex flex-wrap items-start justify-between gap-4 print:hidden">
         <div>
           <h1 className="text-titulo-pagina text-texto">Evolução nutricional</h1>
@@ -114,6 +126,7 @@ export default function EvolucaoAlunoClient() {
             <Cartao titulo="Evolução do peso" className="break-inside-avoid">
               <GraficoBarras
                 itens={medicoes.map((m) => ({
+                  chave: m.id,
                   rotulo: formatarData(m.data),
                   quantidade: m.pesoKg,
                   valorFormatado: `${formatarNumero(m.pesoKg, 2)} kg`,
@@ -124,6 +137,7 @@ export default function EvolucaoAlunoClient() {
               <GraficoBarras
                 cor="grafico-2"
                 itens={medicoes.map((m) => ({
+                  chave: m.id,
                   rotulo: formatarData(m.data),
                   quantidade: m.imc ?? 0,
                   valorFormatado: m.imc === null ? "—" : formatarNumero(m.imc),

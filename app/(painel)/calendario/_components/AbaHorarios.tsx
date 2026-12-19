@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { nomeDiaSemana } from "@/constants/diasSemana";
 import { useConsulta } from "@/hooks/useConsulta";
+import { formatarData } from "@/lib/datas";
 import { desativarHorario, listarHorarios } from "@/services/calendario";
 import type { HorarioAula } from "@/types/calendario";
 import { Badge } from "@/components/ui/Badge";
@@ -11,6 +12,7 @@ import { Carregando } from "@/components/ui/Carregando";
 import { Cartao } from "@/components/ui/Cartao";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { MensagemErro } from "@/components/ui/MensagemErro";
+import { Modal } from "@/components/ui/Modal";
 import { Tabela, type ColunaTabela } from "@/components/ui/Tabela";
 
 type AbaHorariosProps = {
@@ -20,17 +22,25 @@ type AbaHorariosProps = {
   aoAlterar: () => void;
 };
 
-/** Aba "Horários": a grade semanal que serve de base para gerar as aulas. */
+/** Aba "Horários": cada oficina agendada, por dia da semana, com o período em que tem aula. */
 export function AbaHorarios({ aoEditar, aoAlterar }: AbaHorariosProps) {
   const { dados: horarios, erro, carregando } = useConsulta("horarios", listarHorarios);
+  const [paraDesativar, setParaDesativar] = useState<HorarioAula | null>(null);
+  const [desativando, setDesativando] = useState(false);
   const [erroAcao, setErroAcao] = useState("");
 
-  async function desativar(id: string) {
+  async function confirmarDesativacao() {
+    if (!paraDesativar) return;
+    setDesativando(true);
+    setErroAcao("");
     try {
-      await desativarHorario(id);
+      await desativarHorario(paraDesativar.id);
+      setParaDesativar(null);
       aoAlterar();
     } catch (err: unknown) {
       setErroAcao(err instanceof Error ? err.message : "Não foi possível desativar o horário.");
+    } finally {
+      setDesativando(false);
     }
   }
 
@@ -45,6 +55,14 @@ export function AbaHorarios({ aoEditar, aoAlterar }: AbaHorariosProps) {
       chave: "dia",
       cabecalho: "Dia e horário",
       renderizar: (h) => `${nomeDiaSemana(h.diaSemana)}, ${h.horaInicio} às ${h.horaFim}`,
+    },
+    {
+      chave: "periodo",
+      cabecalho: "Período",
+      renderizar: (h) =>
+        h.vigenteAte
+          ? `${formatarData(h.vigenteDe)} a ${formatarData(h.vigenteAte)}`
+          : `A partir de ${formatarData(h.vigenteDe)}`,
     },
     {
       chave: "professores",
@@ -65,7 +83,14 @@ export function AbaHorarios({ aoEditar, aoAlterar }: AbaHorariosProps) {
             Editar
           </Botao>
           {h.ativo && (
-            <Botao variante="perigo" tamanho="pequeno" onClick={() => desativar(h.id)}>
+            <Botao
+              variante="perigo"
+              tamanho="pequeno"
+              onClick={() => {
+                setErroAcao("");
+                setParaDesativar(h);
+              }}
+            >
               Desativar
             </Botao>
           )}
@@ -75,12 +100,34 @@ export function AbaHorarios({ aoEditar, aoAlterar }: AbaHorariosProps) {
   ];
 
   if (carregando) return <Carregando mensagem="Carregando horários..." />;
-  if (erro || erroAcao) return <MensagemErro mensagem={erro || erroAcao} />;
+  if (erro) return <MensagemErro mensagem={erro} />;
   if (!horarios || horarios.length === 0) return <EstadoVazio mensagem="Nenhum horário cadastrado." />;
 
   return (
-    <Cartao>
-      <Tabela colunas={colunas} dados={horarios} extrairChave={(item) => item.id} />
-    </Cartao>
+    <>
+      <Cartao>
+        <Tabela colunas={colunas} dados={horarios} extrairChave={(item) => item.id} />
+      </Cartao>
+
+      <Modal aberto={Boolean(paraDesativar)} aoFechar={() => setParaDesativar(null)} titulo="Desativar horário">
+        <div className="space-y-4">
+          {erroAcao && <MensagemErro mensagem={erroAcao} />}
+          <p className="text-corpo text-texto">
+            Tem certeza que deseja desativar o horário de <strong>{paraDesativar?.oficina.nome}</strong> (
+            {paraDesativar?.turma.nome}, {paraDesativar && nomeDiaSemana(paraDesativar.diaSemana).toLowerCase()},{" "}
+            {paraDesativar?.horaInicio} às {paraDesativar?.horaFim})? As próximas aulas deste horário que ainda não
+            tiveram chamada saem do calendário. As aulas que já aconteceram continuam guardadas.
+          </p>
+          <div className="flex justify-end gap-2 pt-2">
+            <Botao type="button" variante="contorno" onClick={() => setParaDesativar(null)} disabled={desativando}>
+              Cancelar
+            </Botao>
+            <Botao type="button" variante="perigo" onClick={() => void confirmarDesativacao()} disabled={desativando}>
+              {desativando ? "Desativando..." : "Confirmar desativação"}
+            </Botao>
+          </div>
+        </div>
+      </Modal>
+    </>
   );
 }

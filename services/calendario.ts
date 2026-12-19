@@ -1,8 +1,8 @@
 import { api } from "@/services/api";
 import type {
+  AgendarAulasPayload,
   CancelarSessaoPayload,
   CriarDiaNaoLetivoPayload,
-  CriarSessaoAvulsaPayload,
   CriarOuEditarHorarioPayload,
   DiaNaoLetivo,
   EditarSessaoPayload,
@@ -11,6 +11,7 @@ import type {
   OpcaoSimples,
   ProfessorResumo,
   RemarcarSessaoPayload,
+  ResultadoAgendamento,
   ResultadoGerarSessoes,
   SessaoAula,
 } from "@/types/calendario";
@@ -85,6 +86,13 @@ export async function listarHorarios(): Promise<HorarioAula[]> {
   return extrairLista(resposta);
 }
 
+/** Horários ativos em que o professor está escalado: é o que liga o professor às oficinas. */
+export async function listarHorariosDoProfessor(professorId: string): Promise<HorarioAula[]> {
+  const params = new URLSearchParams({ professorId, ativo: "true" });
+  const resposta = await api<ListaOuPaginado<HorarioAula>>(`/horarios?${params}`);
+  return extrairLista(resposta);
+}
+
 export function salvarHorario(
   id: string | null,
   body: CriarOuEditarHorarioPayload,
@@ -98,9 +106,9 @@ export function salvarHorario(
   );
 }
 
-/** Aula avulsa, fora da grade semanal (coordenação e admin). */
-export function criarSessaoAvulsa(body: CriarSessaoAvulsaPayload) {
-  return api("/sessoes", { method: "POST", body });
+/** Agenda a oficina nos dias da semana escolhidos, dentro do período, e já cria as aulas. */
+export function agendarAulas(body: AgendarAulasPayload) {
+  return api<ResultadoAgendamento>("/horarios/agendamento", { method: "POST", body });
 }
 
 /** Troca os professores só desta aula (substituição); a grade continua igual. */

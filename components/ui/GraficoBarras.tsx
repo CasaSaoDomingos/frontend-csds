@@ -1,5 +1,7 @@
 export type ItemGrafico = {
   rotulo: string;
+  /** Identifica a barra quando o rótulo pode repetir (ex.: duas medições no mesmo dia). Padrão: o rótulo. */
+  chave?: string;
   quantidade: number;
   /** Texto mostrado no lugar da quantidade (ex.: "32,5 kg"). */
   valorFormatado?: string;
@@ -24,7 +26,7 @@ export function GraficoBarras({ itens, cor = "grafico-1" }: GraficoBarrasProps) 
   return (
     <ul className="flex flex-col gap-3">
       {itens.map((item) => (
-        <li key={item.rotulo} className="flex flex-col gap-1">
+        <li key={item.chave ?? item.rotulo} className="flex flex-col gap-1">
           <div className="flex justify-between gap-4 text-corpo-sm">
             <span className="text-texto">{item.rotulo}</span>
             <span className="font-bold text-texto">

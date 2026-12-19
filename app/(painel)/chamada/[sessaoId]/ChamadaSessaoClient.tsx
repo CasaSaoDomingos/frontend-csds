@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { formatarData } from "@/lib/datas";
 import {
@@ -24,6 +23,9 @@ import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { Estrelas } from "@/components/ui/Estrelas";
 import { MensagemErro } from "@/components/ui/MensagemErro";
 import { Modal } from "@/components/ui/Modal";
+import { ROTAS } from "@/constants/rotas";
+import { destinoDoMenu } from "@/hooks/useVoltar";
+import { BotaoVoltar } from "@/components/layout/BotaoVoltar";
 
 type ChamadaSessaoClientProps = {
   sessaoId: string;
@@ -272,28 +274,32 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
 
   if (erro || !chamada) {
     return (
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4">
+        <BotaoVoltar padrao={destinoDoMenu(ROTAS.chamada)} />
         <MensagemErro mensagem={erro || "Chamada não encontrada."} />
-        <Link href="/chamada">
-          <Botao variante="contorno">Voltar para aulas</Botao>
-        </Link>
       </div>
     );
   }
 
-  const { sessao, resumo, presencas } = chamada;
+  const { sessao, presencas } = chamada;
+  // Os contadores acompanham as marcações da tela, antes mesmo de salvar.
+  const marcacoesAtuais = presencas.map(
+    (item) => marcacoes[item.crianca.id] ?? { status: item.status, comportamento: item.comportamento },
+  );
+  const resumo = {
+    total: presencas.length,
+    presentes: marcacoesAtuais.filter((m) => m.status === "PRESENTE").length,
+    faltas: marcacoesAtuais.filter((m) => m.status === "FALTOU").length,
+    pendentes: marcacoesAtuais.filter((m) => m.status === "PENDENTE").length,
+    semAvaliacao: marcacoesAtuais.filter((m) => m.status === "PRESENTE" && m.comportamento == null).length,
+  };
 
   return (
     <div className="space-y-6">
+      <BotaoVoltar padrao={destinoDoMenu(ROTAS.chamada)} />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <Link
-            href="/chamada"
-            className="text-corpo-sm font-medium text-secundaria hover:underline"
-          >
-            ← Voltar para aulas
-          </Link>
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-titulo-pagina text-texto">
               {sessao.oficina.nome}
             </h1>
@@ -308,14 +314,6 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
             {formatarData(sessao.data)} ({sessao.horaInicio} – {sessao.horaFim})
           </p>
         </div>
-
-        <Botao
-          variante="contorno"
-          onClick={marcarTodosPresentes}
-          disabled={salvando || presencas.length === 0}
-        >
-          Marcar todos como presentes
-        </Botao>
       </div>
 
       <Cartao>
@@ -344,6 +342,16 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
           </div>
         </div>
       </Cartao>
+
+      <div>
+        <Botao
+          variante="primario"
+          onClick={marcarTodosPresentes}
+          disabled={salvando || presencas.length === 0}
+        >
+          Marcar todos como presentes
+        </Botao>
+      </div>
 
       {erroSalvar && <MensagemErro mensagem={erroSalvar} />}
 

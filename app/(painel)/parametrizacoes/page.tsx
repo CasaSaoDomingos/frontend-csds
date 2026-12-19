@@ -25,12 +25,25 @@ export default function Parametrizacoes() {
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const form = new FormData(evento.currentTarget);
+    const nome = String(form.get("nome") ?? "").trim().replace(/\s+/g, " ");
+    if (nome.length < 2) {
+      setFalha("O nome precisa ter pelo menos 2 caracteres.");
+      return;
+    }
+    // Mesma regra da API: o nome não se repete na lista, sem diferenciar maiúsculas.
+    const repetido = lista?.find(
+      (outro) => outro.id !== item?.id && outro.nome.toLocaleLowerCase("pt-BR") === nome.toLocaleLowerCase("pt-BR"),
+    );
+    if (repetido) {
+      setFalha(`Já existe a opção "${repetido.nome}" nesta lista.`);
+      return;
+    }
     const dadosFormulario = escolaridade ? {
-      nome: String(form.get("nome") ?? ""),
+      nome,
       ordem: Number(form.get("ordem")),
       baixa: form.has("marca"),
     } : {
-      nome: String(form.get("nome") ?? ""),
+      nome,
       precaria: form.has("marca"),
     };
     setOcupado(true);
@@ -60,7 +73,7 @@ export default function Parametrizacoes() {
   ];
 
   return (
-    <section className="grid gap-4">
+    <section className="grid grid-cols-1 gap-4">
       <h1 className="text-titulo-pagina">Parametrizações</h1>
       <ParametrosSistema />
       <h2 className="text-titulo-cartao">Opções das listas</h2>

@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
+import { Printer } from "lucide-react";
 import { useSessao } from "@/contexts/SessaoContext";
 import { useAtualizarConsultas, useConsulta } from "@/hooks/useConsulta";
 import {
@@ -10,6 +12,8 @@ import {
   listarHistoricoAluno,
 } from "@/services/alunos";
 import { listarDominios } from "@/services/dominios";
+import { exportarPdf } from "@/lib/pdf";
+import type { HistoricoAluno as EventoHistorico } from "@/types/aluno";
 import type { MediaEstrelasResumo } from "@/types/historico";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
@@ -18,6 +22,7 @@ import { Cartao } from "@/components/ui/Cartao";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { Estrelas } from "@/components/ui/Estrelas";
 import { MensagemErro } from "@/components/ui/MensagemErro";
+import { HistoricoParaImpressao, type DadosAlunoImpressao } from "./_components/HistoricoParaImpressao";
 
 const LIMITE_PAGINA = 10;
 const CLASSE_CAMPO =
@@ -73,7 +78,17 @@ function extrairTiposHistorico(dominios: unknown): string[] {
     .filter((v): v is string => Boolean(v));
 }
 
-export function HistoricoAluno({ criancaId }: { criancaId: string }) {
+/** A API devolve no máximo 100 por página: para o PDF, busca todas. */
+async function buscarHistoricoCompleto(criancaId: string) {
+  const eventos: EventoHistorico[] = [];
+  for (let pagina = 1; ; pagina++) {
+    const resposta = await listarHistoricoAluno(criancaId, pagina, 100);
+    eventos.push(...resposta.data);
+    if (pagina >= (resposta.meta?.totalPages ?? 1)) return eventos;
+  }
+}
+
+export function HistoricoAluno({ criancaId, aluno }: { criancaId: string; aluno: DadosAlunoImpressao }) {
   const { usuario } = useSessao();
   const podeVerComportamento =
     usuario?.role === "ADMIN" || usuario?.role === "COORDENADOR";
@@ -106,6 +121,27 @@ export function HistoricoAluno({ criancaId }: { criancaId: string }) {
   } = useConsulta(podeVerComportamento ? ["comportamento-aluno", criancaId] : null, () =>
     buscarRelatorioComportamentoAluno(criancaId),
   );
+
+  // PDF do histórico: busca todos os registros, monta o documento e abre a impressão.
+  const refImpressao = useRef<HTMLDivElement>(null);
+  const [eventosImpressao, setEventosImpressao] = useState<EventoHistorico[] | null>(null);
+  const [preparandoPdf, setPreparandoPdf] = useState(false);
+  const [erroPdf, setErroPdf] = useState("");
+
+  async function imprimirHistorico() {
+    setPreparandoPdf(true);
+    setErroPdf("");
+    try {
+      const eventos = await buscarHistoricoCompleto(criancaId);
+      // Desenha o documento antes de abrir a impressão.
+      flushSync(() => setEventosImpressao(eventos));
+      exportarPdf(`Histórico - ${aluno.nome}`, refImpressao.current);
+    } catch (err) {
+      setErroPdf(msgErro(err, "Não foi possível preparar o PDF do histórico."));
+    } finally {
+      setPreparandoPdf(false);
+    }
+  }
 
   function irParaPagina(novaPagina: number) {
     setPagina(novaPagina);
@@ -141,6 +177,27 @@ export function HistoricoAluno({ criancaId }: { criancaId: string }) {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {erroPdf && <MensagemErro mensagem={erroPdf} />}
+        <Botao
+          variante="contorno"
+          icone={<Printer size={20} aria-hidden />}
+          onClick={imprimirHistorico}
+          disabled={preparandoPdf}
+        >
+          {preparandoPdf ? "Preparando..." : "Imprimir histórico"}
+        </Botao>
+      </div>
+
+      {eventosImpressao && (
+        <HistoricoParaImpressao
+          ref={refImpressao}
+          aluno={aluno}
+          eventos={eventosImpressao}
+          comportamento={podeVerComportamento ? relatorio : null}
+        />
+      )}
+
       {podeVerComportamento && (
         <Cartao titulo="Resumo de comportamento">
           {carregandoComportamento ? (

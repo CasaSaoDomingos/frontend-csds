@@ -31,6 +31,7 @@ export const listarAlunos = (filtros: FiltrosAlunos = {}) =>
     `/criancas${montarQuery({
       q: filtros.q,
       turmaId: filtros.turmaId,
+      semTurma: filtros.semTurma,
       ativo: filtros.ativo,
       bairro: filtros.bairro,
       recebeBolsaFamilia: filtros.recebeBolsaFamilia,

@@ -31,6 +31,19 @@ export async function listarRelatos(
   };
 }
 
+/** Todos os relatos dos filtros, de todas as páginas (para o PDF da lista). */
+export async function buscarTodosRelatos(
+  filtros: Omit<FiltrosRelatos, "pagina" | "limite"> = {},
+): Promise<Relato[]> {
+  const relatos: Relato[] = [];
+  for (let pagina = 1; ; pagina++) {
+    // 100 é o máximo por página que a API aceita.
+    const resposta = await listarRelatos({ ...filtros, pagina, limite: 100 });
+    relatos.push(...resposta.dados);
+    if (pagina >= resposta.totalPaginas) return relatos;
+  }
+}
+
 export function buscarRelato(id: string) {
   return api<Relato>(`/relatorios-comportamento/${id}`);
 }

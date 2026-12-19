@@ -1,13 +1,15 @@
 "use client";
 
 /** Protege as rotas internas e organiza o menu e a barra superior. */
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { SWRConfig } from "swr";
 import { useSessao } from "@/contexts/SessaoContext";
+import { VisitaPeloPainelProvider, useVisita } from "@/contexts/VisitaPeloPainelContext";
 import { MenuLateral } from "@/components/layout/MenuLateral";
 import { BarraSuperior } from "@/components/layout/BarraSuperior";
 import { TelaCarregamento } from "@/components/layout/TelaCarregamento";
+import { VoltarAoPainel } from "@/components/layout/VoltarAoPainel";
 import { ITENS_MENU } from "@/constants/menu";
 
 // Cache próprio do painel: some ao sair e começa vazio no próximo login, para que
@@ -65,7 +67,9 @@ export function PainelLayoutClient({ children }: { children: ReactNode }) {
             ) : (
               usuario && (
                 <SWRConfig key={usuario.id} value={CACHE_DO_PAINEL}>
-                  {children}
+                  <VisitaPeloPainelProvider>
+                    <PaginaDaVisita>{children}</PaginaDaVisita>
+                  </VisitaPeloPainelProvider>
                 </SWRConfig>
               )
             )}
@@ -73,5 +77,17 @@ export function PainelLayoutClient({ children }: { children: ReactNode }) {
         </div>
       </div>
     </>
+  );
+}
+
+/** A página atual. Um cartão do painel abre uma visita nova: a página é montada do zero (veja o contexto). */
+function PaginaDaVisita({ children }: { children: ReactNode }) {
+  const visita = useVisita();
+  return (
+    // Filtros que chegam pelo endereço (useSearchParams) pedem um Suspense.
+    <Suspense key={visita}>
+      <VoltarAoPainel />
+      {children}
+    </Suspense>
   );
 }

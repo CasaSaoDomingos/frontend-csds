@@ -1,36 +1,32 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { FileDown } from "lucide-react";
 import { useSessao } from "@/contexts/SessaoContext";
 import { formatarData, formatarDataHora } from "@/lib/datas";
+import { exportarPdf } from "@/lib/pdf";
+import { formatarTelefone } from "@/lib/telefone";
 import {
   buscarRelato,
   registrarContatoRelato,
   registrarLeituraRelato,
 } from "@/services/relatos";
-import type { ContatoResponsavel, Relato, StatusRelato } from "@/types/relato";
+import type { ContatoResponsavel, Relato } from "@/types/relato";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
 import { Cartao } from "@/components/ui/Cartao";
 import { MensagemErro } from "@/components/ui/MensagemErro";
+import { ROTAS } from "@/constants/rotas";
+import { ROTULO_PARENTESCO } from "@/constants/responsaveis";
+import type { Parentesco } from "@/types/responsavel";
+import { destinoDoMenu } from "@/hooks/useVoltar";
+import { BotaoVoltar } from "@/components/layout/BotaoVoltar";
+import { rotuloStatus, varianteStatus } from "../_components/statusRelato";
 
 type DetalheRelatoClientProps = {
   relatoId: string;
 };
-
-function varianteStatus(status: StatusRelato) {
-  if (status === "CONTATO_REALIZADO") return "sucesso" as const;
-  if (status === "LIDO") return "info" as const;
-  return "aviso" as const;
-}
-
-function rotuloStatus(status: StatusRelato) {
-  if (status === "CONTATO_REALIZADO") return "Contato realizado";
-  if (status === "LIDO") return "Lido";
-  return "Novo";
-}
 
 function somenteDigitos(valor: string): string {
   return valor.replace(/\D/g, "");
@@ -59,6 +55,8 @@ export function DetalheRelatoClient({ relatoId }: DetalheRelatoClientProps) {
   const [salvandoContato, setSalvandoContato] = useState(false);
   const [erroContato, setErroContato] = useState("");
   const [avisoSucesso, setAvisoSucesso] = useState("");
+  // O PDF leva só o relato: sem o menu, o botão Voltar nem o formulário de contato.
+  const refRelato = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!relatoId) return;
@@ -154,11 +152,9 @@ export function DetalheRelatoClient({ relatoId }: DetalheRelatoClientProps) {
 
   if (erro || !relato) {
     return (
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4">
+        <BotaoVoltar padrao={destinoDoMenu(ROTAS.relatos)} />
         <MensagemErro mensagem={erro || "Relato não encontrado."} />
-        <Link href="/relatos">
-          <Botao variante="contorno">Voltar para relatos</Botao>
-        </Link>
       </div>
     );
   }
@@ -172,38 +168,50 @@ export function DetalheRelatoClient({ relatoId }: DetalheRelatoClientProps) {
     : [];
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <Link
-          href="/relatos"
-          className="text-corpo-sm font-medium text-secundaria hover:underline"
-        >
-          ← Voltar para relatos
-        </Link>
+    <div ref={refRelato} className="space-y-6">
+      <BotaoVoltar padrao={destinoDoMenu(ROTAS.relatos)} />
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-titulo-pagina text-texto">
+              Relato · {relato.crianca.nome}
+            </h1>
+            <Badge variante={varianteStatus(relato.status)}>
+              {rotuloStatus(relato.status)}
+            </Badge>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <h1 className="text-titulo-pagina text-texto">
-            Relato · {relato.crianca.nome}
-          </h1>
-          <Badge variante={varianteStatus(relato.status)}>
-            {rotuloStatus(relato.status)}
-          </Badge>
+          <p className="text-corpo-sm text-texto-secundario">
+            Oficina <strong>{relato.sessao.oficina.nome}</strong> • Aula em{" "}
+            <strong>{formatarData(relato.sessao.data)}</strong>
+            {relato.sessao.turma ? (
+              <>
+                {" "}
+                • Turma <strong>{relato.sessao.turma.nome}</strong>
+              </>
+            ) : null}
+          </p>
+          <p className="hidden text-corpo-sm text-texto-secundario print:block">
+            Gerado em {formatarDataHora(new Date().toISOString())}
+          </p>
         </div>
-
-        <p className="text-corpo-sm text-texto-secundario">
-          Oficina <strong>{relato.sessao.oficina.nome}</strong> • Aula em{" "}
-          <strong>{formatarData(relato.sessao.data)}</strong>
-          {relato.sessao.turma ? (
-            <>
-              {" "}
-              • Turma <strong>{relato.sessao.turma.nome}</strong>
-            </>
-          ) : null}
-        </p>
+        <Botao
+          variante="contorno"
+          className="shrink-0 self-start print:hidden"
+          icone={<FileDown size={20} aria-hidden />}
+          onClick={() =>
+            exportarPdf(
+              `Relato - ${relato.crianca.nome} - ${formatarData(relato.sessao.data).replaceAll("/", "-")}`,
+              refRelato.current,
+            )
+          }
+        >
+          Exportar PDF
+        </Botao>
       </div>
 
       {avisoSucesso && (
-        <div className="rounded-input bg-verde-suave p-4 text-corpo-sm font-bold text-texto">
+        <div className="rounded-input bg-verde-suave p-4 text-corpo-sm font-bold text-texto print:hidden">
           {avisoSucesso}
         </div>
       )}
@@ -277,15 +285,17 @@ export function DetalheRelatoClient({ relatoId }: DetalheRelatoClientProps) {
                       <div>
                         <p className="font-bold text-texto">
                           {contato.nome ?? "Responsável"}
-                          {contato.parentesco ? ` (${contato.parentesco})` : ""}
+                          {contato.parentesco
+                            ? ` (${ROTULO_PARENTESCO[contato.parentesco as Parentesco] ?? contato.parentesco})`
+                            : ""}
                         </p>
                         <p className="text-corpo-sm text-texto-secundario">
-                          {numero || "Telefone não informado"}
+                          {formatarTelefone(numero) || "Telefone não informado"}
                         </p>
                       </div>
 
                       {digitos && (
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2 print:hidden">
                           <a href={`tel:${digitos}`}>
                             <Botao variante="contorno" tamanho="pequeno">
                               Ligar
@@ -312,7 +322,7 @@ export function DetalheRelatoClient({ relatoId }: DetalheRelatoClientProps) {
       )}
 
       {ehGestao && relato.status !== "CONTATO_REALIZADO" && (
-        <Cartao>
+        <Cartao className="print:hidden">
           <form onSubmit={handleRegistrarContato} className="space-y-4">
             <h2 className="text-titulo-cartao text-texto">Registrar contato</h2>
             <p className="text-corpo-sm text-texto-secundario">

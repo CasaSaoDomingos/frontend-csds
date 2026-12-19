@@ -1,5 +1,7 @@
 "use client";
 
+import { ROTAS } from "@/constants/rotas";
+import { destinoDoMenu, useVoltar } from "@/hooks/useVoltar";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useAtualizarConsultas, useConsulta } from "@/hooks/useConsulta";
@@ -115,6 +117,10 @@ type FormularioAlunoProps = {
 };
 
 export function FormularioAluno({ aluno }: FormularioAlunoProps) {
+  // Cancelar e salvar voltam para onde a pessoa estava: a ficha (edição) ou a lista (cadastro).
+  const { destino, veioDeOutraPagina, voltar } = useVoltar(
+    aluno ? { href: `/alunos/${aluno.id}`, nome: "a ficha do aluno" } : destinoDoMenu(ROTAS.alunos),
+  );
   const router = useRouter();
   const atualizarConsultas = useAtualizarConsultas();
   const editando = Boolean(aluno);
@@ -201,7 +207,14 @@ export function FormularioAluno({ aluno }: FormularioAlunoProps) {
             });
       // A ficha e a lista de alunos já estavam em cache: descarta para mostrar o que foi salvo.
       void atualizarConsultas("aluno", "alunos");
-      router.push(`/alunos/${salvo.id}`);
+      // Volta para a ficha sem deixar o formulário no histórico: o "Voltar" da ficha não deve
+      // reabrir o formulário que acabou de ser salvo.
+      const ficha = `/alunos/${salvo.id}`;
+      if (veioDeOutraPagina && destino.href === ficha) {
+        router.back();
+      } else {
+        router.replace(ficha);
+      }
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : "Não foi possível salvar a ficha.");
       setSalvando(false);
@@ -483,7 +496,7 @@ export function FormularioAluno({ aluno }: FormularioAlunoProps) {
       )}
 
       <div className="flex flex-wrap justify-end gap-3">
-        <Botao variante="contorno" onClick={() => router.back()} disabled={salvando}>
+        <Botao variante="contorno" onClick={voltar} disabled={salvando}>
           Cancelar
         </Botao>
         <Botao type="submit" disabled={salvando}>
