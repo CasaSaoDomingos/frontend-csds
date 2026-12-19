@@ -345,7 +345,7 @@ export function ChamadaSessaoClient({ sessaoId }: ChamadaSessaoClientProps) {
 
       <div>
         <Botao
-          variante="contorno"
+          variante="primario"
           onClick={marcarTodosPresentes}
           disabled={salvando || presencas.length === 0}
         >
