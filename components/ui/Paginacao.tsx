@@ -36,7 +36,7 @@ export function Paginacao({
       <span className="text-corpo-sm text-texto-secundario">
         Mostrando {inicio}-{fim} de {totalItens} {nomeItens}
       </span>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 print:hidden">
         <button
           type="button"
           aria-label="Página anterior"

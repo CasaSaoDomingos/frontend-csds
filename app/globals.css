@@ -125,3 +125,36 @@ body {
     scroll-behavior: smooth;
   }
 }
+
+/* -------------------------------------------------------------------------
+ * PDF de uma parte da tela (lib/pdf.ts)
+ * Ao exportar uma seção só, ela e o caminho até ela continuam na impressão; o resto some.
+ * ---------------------------------------------------------------------- */
+@media print {
+  body.imprimindo-secao :not([data-imprimir-caminho], [data-imprimindo], [data-imprimindo] *) {
+    display: none !important;
+  }
+
+  /* O caminho perde colunas e espaços da tela: a seção ocupa a folha inteira. */
+  body.imprimindo-secao [data-imprimir-caminho] {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Vale também para uma seção feita só para o papel, escondida na tela. */
+  body.imprimindo-secao [data-imprimindo] {
+    display: block !important;
+  }
+}
+
+/* Título da seção no PDF: só aparece quando ela é exportada sozinha. */
+.cabecalho-secao-pdf {
+  display: none;
+}
+
+@media print {
+  body.imprimindo-secao [data-imprimindo] .cabecalho-secao-pdf {
+    display: block;
+  }
+}

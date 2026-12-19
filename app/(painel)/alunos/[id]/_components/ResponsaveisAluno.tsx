@@ -191,7 +191,13 @@ export function ResponsaveisAluno({ criancaId, vinculos, podeEditar, aoAlterar }
       titulo="Responsáveis"
       acao={
         podeEditar ? (
-          <Botao variante="contorno" tamanho="pequeno" icone={<Plus size={16} aria-hidden />} onClick={abrirVincular}>
+          <Botao
+            variante="contorno"
+            tamanho="pequeno"
+            className="print:hidden"
+            icone={<Plus size={16} aria-hidden />}
+            onClick={abrirVincular}
+          >
             Vincular responsável
           </Botao>
         ) : undefined
@@ -227,7 +233,7 @@ export function ResponsaveisAluno({ criancaId, vinculos, podeEditar, aoAlterar }
                 <p className="text-corpo-sm text-texto-secundario">Endereço: {vinc.responsavel.endereco}</p>
               )}
               {podeEditar && (
-                <div className="flex flex-wrap gap-2 pt-1">
+                <div className="flex flex-wrap gap-2 pt-1 print:hidden">
                   <Botao
                     variante="fantasma"
                     tamanho="pequeno"
