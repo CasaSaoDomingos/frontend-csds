@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useAtualizarConsultas, useConsulta } from "@/hooks/useConsulta";
 import Link from "next/link";
 import { formatarData } from "@/lib/datas";
 import {
   atualizarStatusMatricula,
-  criarMatricula,
   listarAlunosAtivosParaMatricula,
   listarMatriculas,
   listarOficinasAtivasParaMatricula,
@@ -17,6 +16,7 @@ import type {
   OpcaoOficinaMatricula,
   StatusMatricula,
 } from "@/types/matricula";
+import { FormularioMatricula } from "@/components/matriculas/FormularioMatricula";
 import { Badge } from "@/components/ui/Badge";
 import { Botao } from "@/components/ui/Botao";
 import { Carregando } from "@/components/ui/Carregando";
@@ -76,12 +76,9 @@ export default function MatriculasPage() {
   const alunos: OpcaoAlunoMatricula[] = opcoes?.[0] ?? [];
   const oficinas: OpcaoOficinaMatricula[] = opcoes?.[1] ?? [];
 
-  // Modal de nova matrícula
+  // Modal de nova matrícula: escolhe o aluno e marca as oficinas.
   const [modalNovaAberto, setModalNovaAberto] = useState(false);
   const [criancaIdSelecionada, setCriancaIdSelecionada] = useState("");
-  const [oficinaIdSelecionada, setOficinaIdSelecionada] = useState("");
-  const [salvandoNova, setSalvandoNova] = useState(false);
-  const [erroNova, setErroNova] = useState("");
 
   // Modal de confirmação de encerramento e alteração de status
   const [matriculaParaEncerrar, setMatriculaParaEncerrar] =
@@ -93,38 +90,12 @@ export default function MatriculasPage() {
 
   function abrirModalNova() {
     setCriancaIdSelecionada("");
-    setOficinaIdSelecionada("");
-    setErroNova("");
     setModalNovaAberto(true);
   }
 
-  async function handleCriarMatricula(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!criancaIdSelecionada || !oficinaIdSelecionada) {
-      setErroNova("Selecione o aluno e a oficina.");
-      return;
-    }
-
-    setSalvandoNova(true);
-    setErroNova("");
-
-    try {
-      await criarMatricula({
-        criancaId: criancaIdSelecionada,
-        oficinaId: oficinaIdSelecionada,
-      });
-      setModalNovaAberto(false);
-      setPaginaAtual(1);
-      void atualizarConsultas("matriculas");
-    } catch (err: unknown) {
-      setErroNova(
-        err instanceof Error
-          ? err.message
-          : "Não foi possível realizar a matrícula.",
-      );
-    } finally {
-      setSalvandoNova(false);
-    }
+  function aposMatricular() {
+    setPaginaAtual(1);
+    void atualizarConsultas("matriculas", "matriculas-aluno");
   }
 
   async function handleMudarStatus(
@@ -137,7 +108,7 @@ export default function MatriculasPage() {
     try {
       await atualizarStatusMatricula(matricula.id, { status: novoStatus });
       setMatriculaParaEncerrar(null);
-      void atualizarConsultas("matriculas");
+      void atualizarConsultas("matriculas", "matriculas-aluno");
     } catch (err: unknown) {
       setErroAcao(
         err instanceof Error
@@ -336,9 +307,7 @@ export default function MatriculasPage() {
         aoFechar={() => setModalNovaAberto(false)}
         titulo="Nova matrícula"
       >
-        <form onSubmit={handleCriarMatricula} className="space-y-4">
-          {erroNova && <MensagemErro mensagem={erroNova} />}
-
+        <div className="space-y-4">
           <Select
             label="Aluno"
             placeholder="Selecione um aluno"
@@ -348,28 +317,23 @@ export default function MatriculasPage() {
             required
           />
 
-          <Select
-            label="Oficina"
-            placeholder="Selecione uma oficina"
-            opcoes={opcoesOficinas}
-            value={oficinaIdSelecionada}
-            onChange={(e) => setOficinaIdSelecionada(e.target.value)}
-            required
-          />
-
-          <div className="flex justify-end gap-3 pt-2">
-            <Botao
-              variante="contorno"
-              onClick={() => setModalNovaAberto(false)}
-              disabled={salvandoNova}
-            >
-              Cancelar
-            </Botao>
-            <Botao type="submit" disabled={salvandoNova}>
-              {salvandoNova ? "Matriculando..." : "Confirmar matrícula"}
-            </Botao>
-          </div>
-        </form>
+          {criancaIdSelecionada ? (
+            // A key monta o formulário de novo ao trocar de aluno: as marcações começam limpas.
+            <FormularioMatricula
+              key={criancaIdSelecionada}
+              criancaId={criancaIdSelecionada}
+              aoCancelar={() => setModalNovaAberto(false)}
+              aoMatricular={aposMatricular}
+              aoConcluir={() => setModalNovaAberto(false)}
+            />
+          ) : (
+            <div className="flex justify-end pt-2">
+              <Botao variante="contorno" onClick={() => setModalNovaAberto(false)}>
+                Cancelar
+              </Botao>
+            </div>
+          )}
+        </div>
       </Modal>
 
       {/* Modal: Confirmação ao encerrar */}

@@ -6,6 +6,7 @@ Componentes React **reutilizáveis**, usados em mais de uma tela.
 | --------- | --------------------------------------------------------------------------------- |
 | `ui/`     | Peças básicas da identidade visual: botão, input, cartão, tabela, modal, badge... |
 | `layout/` | A estrutura da tela: menu lateral, barra superior, rodapé, container da página    |
+| `matriculas/` | Formulário de matrícula em várias oficinas, usado na tela de Matrículas e na ficha do aluno (os dados vêm do hook `useMatricularEmOficinas`) |
 
 Componente que só uma tela usa fica dentro da própria rota, em `app/<rota>/_components/` (veja `app/README.md`).
 
