@@ -158,3 +158,17 @@ body {
     display: block;
   }
 }
+
+/* Calendário: a semana nova entra pelo lado para onde a pessoa arrastou (ou pelo botão). */
+@keyframes semana-da-direita {
+  from {
+    transform: translateX(48px);
+    opacity: 0;
+  }
+}
+@keyframes semana-da-esquerda {
+  from {
+    transform: translateX(-48px);
+    opacity: 0;
+  }
+}

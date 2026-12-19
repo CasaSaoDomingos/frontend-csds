@@ -25,7 +25,9 @@ export function Modal({ aberto, aoFechar, titulo, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-texto/50 p-4"
+      // data-sem-arrastar: um modal aberto de dentro do calendário não troca de semana ao ser arrastado.
+      data-sem-arrastar
+      className="fixed inset-0 z-50 flex cursor-auto items-center justify-center bg-texto/50 p-4"
       onClick={aoFechar}
     >
       <div
